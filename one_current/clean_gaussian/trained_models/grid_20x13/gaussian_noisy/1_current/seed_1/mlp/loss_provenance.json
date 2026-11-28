@@ -1,0 +1,28 @@
+{
+  "status": "same_fit",
+  "epochs": 100,
+  "optimizer_updates": 2200,
+  "domain": "gaussian_noisy",
+  "original_best_epoch": 78,
+  "original_best_archived_validation_mse": 0.04100683331489563,
+  "checkpoint_selection": "First minimum of validation coefficient MSE; held-out scoring after selection.",
+  "metric": "Mean squared error over all materials in each split and eight normalized coefficients.",
+  "provenance": "Train and test scored on the exact frozen end-of-epoch weights after fitting. Validation recorded in the same fit.",
+  "original_best_train_mse": 0.03765206038951874,
+  "original_best_validation_mse": 0.04100683331489563,
+  "original_best_test_mse": 0.04051239788532257,
+  "original_files_sha256": {
+    "weights": "54117163e7a232843fd6d75987327d0992248a89d9375b7558169b1af9f48c43",
+    "history": "12a7624afe1e7dc51fc7636924e8a1d24907648627940f1a4ae49fd8ef40dbab",
+    "metrics": "6e2c49c70e3ccf87cf7d4fa13ac496b3e4f7a4cad3b47e2941c7f9ef783dd8a4",
+    "predictions": "e528fcb8fc222379d09406a5908b4f613d24abf823f1272948a5278ede4a4ee3",
+    "settings": "e4353bd670159af0cf8e0b8f16b6f3b8b94cb78ffb5baacd81c16baee17ddc11"
+  },
+  "cpu_test_materials": 389,
+  "cpu_validation_materials": 156,
+  "cpu_test_mse": 0.04051239581277569,
+  "cpu_max_abs_test_coefficient_difference": 5.364418029785156e-07,
+  "cpu_val_mse": 0.04100683174953399,
+  "median_d_relative_l2_percent": 10.554962781897261,
+  "median_t_absolute_rmse": 0.07792504384765747
+}

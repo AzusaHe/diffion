@@ -1,0 +1,877 @@
+{
+  "conditions": [
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "center",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_derivatives",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 0,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "clean",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "standard"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w001"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w1"
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 3,
+      "start": "fno_ttt",
+      "anchor_weight": 1,
+      "method": "correction_w100"
+    }
+  ],
+  "anchor_reference_policy": "start",
+  "coefficient_center": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "observation_grid": [
+    290,
+    151
+  ],
+  "n_test": 300,
+  "observation_current_protocol": "Original selected current or its containing selected triplet.",
+  "domain_protocol": {
+    "clean": "Same clean source bin means and valid times as the clean 290 PINNs.",
+    "gaussian_noisy": "Use Corrected_noisy_data/290_151_noised directly with its valid time mask."
+  },
+  "cohort": "First 300 held-out rows of corrected_noisy_results/material_index.npz.",
+  "anchor": "301 equally spaced concentrations on each observed interval intersected with [0,2]. Average of the two unsquared relative L2 curve distances, with reference norms floored at 1e-8. D is in units of 1e-12 m\u00b2/s and t+ is dimensionless. Targets remain fixed through every stage.",
+  "property_labels": "Known material coefficients are used for cohort checks and reporting only.",
+  "fields": {
+    "widths": [
+      3,
+      44,
+      47,
+      46,
+      1
+    ],
+    "parameters_per_network": 4546,
+    "base_activation": "tanh",
+    "additive_activations": [
+      "sine",
+      "tanh",
+      "tanh",
+      "linear"
+    ],
+    "base_activations": [
+      "tanh",
+      "tanh",
+      "tanh",
+      "linear"
+    ],
+    "base_and_additive_network_parameters": 18184,
+    "material_logits": 8,
+    "active_parameters": {
+      "standard_joint": 9100,
+      "field_prefit": 9092,
+      "joint": 9100,
+      "correction": 9100
+    },
+    "observed_velocity": "Velocity reconstructed from the supplied c and time."
+  },
+  "budget": {
+    "standard": {
+      "joint": 500
+    },
+    "data_first_correction": {
+      "prefit": 236,
+      "joint": 139,
+      "correction": 125
+    }
+  },
+  "optimizer": {
+    "type": "Adam",
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "schedule": "Cosine to 1% per original stage.",
+    "standard_field_lr": 0.001,
+    "standard_material_multiplier": 0.1,
+    "prefit_lr": 0.001,
+    "joint_field_lr": 0.0001,
+    "joint_material_multiplier": 10.0,
+    "correction_field_lr": 0.001,
+    "correction_material_multiplier": 1.0
+  },
+  "collocation": {
+    "residual_points_per_current": 64,
+    "quadrature_points_per_bin": 2,
+    "residual_rng_seed": 0
+  },
+  "timing": "GPU-synchronized wall time, with shared prefit and correction setup charged to each correction pipeline. Materials with equal observation shapes can reuse CUDA graphs. The first start at a new shape can pay capture time. Some runs overlap other training on the RTX 4090 and aggregate worker seconds can overlap.",
+  "weights_location": "Per-material field and property snapshots are kept locally under cache/pinn290_refinement."
+}

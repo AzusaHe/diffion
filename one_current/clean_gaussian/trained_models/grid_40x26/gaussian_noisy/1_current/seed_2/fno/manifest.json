@@ -1,0 +1,261 @@
+{
+  "grid_space_time": [
+    40,
+    26
+  ],
+  "domain": "gaussian_noisy",
+  "currents": 1,
+  "selected_current_slots_one_based": [
+    1
+  ],
+  "seed": 2,
+  "architecture": "fno",
+  "model": {
+    "module_file": "learn.py",
+    "class_name": "FNO",
+    "constructor_kwargs": {
+      "currents": 1
+    },
+    "lift_channels": [
+      6,
+      11
+    ],
+    "padding_time_space": [
+      3,
+      4
+    ],
+    "fourier_blocks": 4,
+    "spectral_channels": 11,
+    "retained_modes_time_space": [
+      5,
+      6
+    ],
+    "spectral_weight_banks_per_block": 2,
+    "pointwise_kernel": [
+      1,
+      1
+    ],
+    "projection_channels": [
+      11,
+      22
+    ],
+    "pooling": "concatenated masked spatial-temporal mean and maximum",
+    "dense_layer_sizes": [
+      44,
+      128,
+      8
+    ],
+    "activation": "GELU after Fourier blocks 1 through 3, after projection, and after dense 128."
+  },
+  "trainable_real_parameters": 65741,
+  "checkpoint": {
+    "file": "best.pt",
+    "format": "PyTorch state_dict",
+    "sha256": "0b56d9ca78430205473a6d7a4b59cc65d829af9c6e6b7ef89ac8cf9daaa46bf4",
+    "bytes": 269818,
+    "original_file": "cache/corrected_noisy_supervised/40x26/checkpoints/3d9efcca1f25d33e/same_fit_fp32/seed2/gaussian_noisy__1__fno/best.pt",
+    "selection": "first minimum of the original validation coefficient MSE",
+    "epoch_one_based": 81,
+    "validation_coefficient_mse": 0.0355575866997242
+  },
+  "inputs": {
+    "tensor_order": [
+      "batch",
+      "channels",
+      "time",
+      "space"
+    ],
+    "shape_without_batch": [
+      6,
+      26,
+      40
+    ],
+    "channel_order": "all k concentration deviations, k velocities, k validity masks, k times, k iotas, then shared x",
+    "concentration_offset": 1.0,
+    "concentration_deviation_rms": [
+      0.2099611461162567
+    ],
+    "velocity_rms": [
+      0.18168430030345917
+    ],
+    "rms_fit_split": "train",
+    "time_divisor": 1.070154577883472,
+    "dimensionless_iota_divisor": 5.0,
+    "x_coordinate": "linspace(0,1,n_space), endpoints included",
+    "invalid_values": "zero concentration deviation, velocity, time and frame mask; retain current and x"
+  },
+  "outputs": {
+    "raw": "eight logits; apply sigmoid to obtain normalized coefficients",
+    "order": [
+      "D_0",
+      "D_1",
+      "D_2",
+      "D_3",
+      "t_plus_0",
+      "t_plus_1",
+      "t_plus_2",
+      "t_plus_3"
+    ]
+  },
+  "training": {
+    "n_train": 1402,
+    "n_validation": 156,
+    "n_test": 389,
+    "epochs": 100,
+    "batch_size": 64,
+    "shuffle_seed": 3,
+    "loss": "MSE of eight normalized coefficients",
+    "original_epoch_validation_mse": [
+      0.06874420493841171,
+      0.06323272734880447,
+      0.0631847232580185,
+      0.06284432858228683,
+      0.06144257262349129,
+      0.05944943055510521,
+      0.05770178884267807,
+      0.056215230375528336,
+      0.05592694878578186,
+      0.055009447038173676,
+      0.05331961438059807,
+      0.05149166285991669,
+      0.04914040490984917,
+      0.0484800785779953,
+      0.046794164925813675,
+      0.045484110713005066,
+      0.04586239531636238,
+      0.04481329396367073,
+      0.04376271367073059,
+      0.04281304404139519,
+      0.040603332221508026,
+      0.04051746428012848,
+      0.04068314656615257,
+      0.04115762189030647,
+      0.04047492519021034,
+      0.040489234030246735,
+      0.040290504693984985,
+      0.04070175811648369,
+      0.039661914110183716,
+      0.03909778594970703,
+      0.03965543955564499,
+      0.039267346262931824,
+      0.03937162086367607,
+      0.038570500910282135,
+      0.03914421796798706,
+      0.0390014722943306,
+      0.03810064122080803,
+      0.0379100926220417,
+      0.037531472742557526,
+      0.03777860850095749,
+      0.03709372878074646,
+      0.037798717617988586,
+      0.03745096176862717,
+      0.03748536854982376,
+      0.037642400711774826,
+      0.03840487822890282,
+      0.03739417344331741,
+      0.037928830832242966,
+      0.03711988404393196,
+      0.03859235718846321,
+      0.03785480558872223,
+      0.037199120968580246,
+      0.03705308958888054,
+      0.03656754642724991,
+      0.03716255724430084,
+      0.03647603839635849,
+      0.0370405837893486,
+      0.03648609668016434,
+      0.03639083728194237,
+      0.036497075110673904,
+      0.03659217804670334,
+      0.03619364649057388,
+      0.03610684350132942,
+      0.03649435192346573,
+      0.03604109585285187,
+      0.03615593910217285,
+      0.036706194281578064,
+      0.036105573177337646,
+      0.03612281009554863,
+      0.03658198192715645,
+      0.036697790026664734,
+      0.0360688716173172,
+      0.03582817688584328,
+      0.03597521036863327,
+      0.035973526537418365,
+      0.03592619299888611,
+      0.036088280379772186,
+      0.03583001717925072,
+      0.03574060648679733,
+      0.035643868148326874,
+      0.0355575866997242,
+      0.0356634296476841,
+      0.035587914288043976,
+      0.03578263148665428,
+      0.035670530050992966,
+      0.0357496552169323,
+      0.03574714437127113,
+      0.03564130514860153,
+      0.035617396235466,
+      0.03561292216181755,
+      0.03564837574958801,
+      0.035637691617012024,
+      0.03563843294978142,
+      0.03562448173761368,
+      0.03564760088920593,
+      0.0356338694691658,
+      0.035644643008708954,
+      0.035640593618154526,
+      0.035637542605400085,
+      0.03563787415623665
+    ],
+    "optimizer": "AdamW",
+    "initial_learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "scheduler": "CosineAnnealingLR",
+    "scheduler_steps": 2200,
+    "minimum_learning_rate": 0,
+    "scheduler_frequency": "after every optimizer step",
+    "training_precision": "float32_tf32_off",
+    "cpu_threads": 1
+  },
+  "timing": {
+    "training_seconds": 14.254835000028834,
+    "test_seconds_for_389": 0.0065051999990828335,
+    "test_batch": 128,
+    "test_repeats": 10,
+    "device": "NVIDIA GeForce RTX 4090",
+    "post_training_epoch_evaluation_seconds": 2.6147456999169663
+  },
+  "files": {
+    "materials_from_package_root": "materials.csv",
+    "split_indices_from_package_root": "split_indices.json",
+    "epoch_history_from_model_folder": "epochs.csv",
+    "epoch_history_provenance_from_model_folder": "loss_provenance.json",
+    "original_history_from_benchmark_root": "cache/corrected_noisy_supervised/40x26/checkpoints/3d9efcca1f25d33e/same_fit_fp32/seed2/gaussian_noisy__1__fno/training.json",
+    "original_history_sha256": "a5142f861b5eec5dead8b3f552f46a649596dcfab974b6fd1b7d0c5aa1d2845f",
+    "predictions_from_benchmark_root": "corrected_noisy_results/grid40/seed2/gaussian_noisy__1__fno.npz",
+    "timing_from_benchmark_root": "corrected_noisy_results/grid40/seed2/gaussian_noisy__1__fno.json",
+    "epoch_metrics_sha256": "f922094d7eef77d6fe5f6910fd7f947dd11ce9251312a1c533ddc17536915378",
+    "predictions_sha256": "c548b23a8fab6a8c3504787db797c2d148fc0debc1efef49a5a24cc48e47d0ed",
+    "original_epoch_metrics_from_benchmark_root": "cache/corrected_noisy_supervised/40x26/checkpoints/3d9efcca1f25d33e/same_fit_fp32/seed2/gaussian_noisy__1__fno/epoch_metrics.csv",
+    "packaged_epoch_history_sha256": "9f78a1ac2cc41562c92ea4b63c18185ebe559296bcf70255f746483d4dbc8fcb",
+    "packaged_epoch_history_lf_sha256": "9f78a1ac2cc41562c92ea4b63c18185ebe559296bcf70255f746483d4dbc8fcb",
+    "packaged_epoch_history_lf_normalization": "Replace each CRLF byte pair with LF, then SHA-256 the resulting bytes."
+  },
+  "dataset": {
+    "source_folder": "Corrected_noisy_data/40_26_noised",
+    "source_grid": [
+      40,
+      26
+    ],
+    "input_sha256": "3d9efcca1f25d33e915447af7ef2018a8947b3827d8615265750e04ef67c3b0b",
+    "source_sha256": "3f3d6f46fcbf4b253f918efd3249a51df0fea076dd73e1298d28c14da6be2e6c",
+    "dataset_revision": "corrected_grid_native_v1",
+    "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+    "selection": "All supplied grid cells and all valid supplied frames, copied directly."
+  }
+}

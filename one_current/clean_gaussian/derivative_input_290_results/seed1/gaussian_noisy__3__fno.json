@@ -1,0 +1,128 @@
+{
+  "feature_version": "measured_derivatives_v1",
+  "source_sha256": "f7f924a60ea6882bcdeb0c4d731fbddde3e3d19f89c21597b9782f441972b6b4",
+  "dataset_revision": "corrected_grid_native_v1",
+  "time_and_mask_sha256": "739a2510d1236e1ab5ec493e638f5c79a49adfd575d4597440bb6d6c2b663045",
+  "baseline_prediction_sha256": "cb1897ffa5a56b051c3284c7dc03820d818afb542390c3fd00fc203172b0951c",
+  "seed": 1,
+  "domain": "gaussian_noisy",
+  "currents": 3,
+  "architecture": "fno",
+  "source_grid": [
+    290,
+    151
+  ],
+  "features": [
+    "c_tau",
+    "c_x",
+    "c_xx",
+    "v_x"
+  ],
+  "baseline": "corrected_noisy_results/grid290/seed1/gaussian_noisy__3__fno",
+  "data_rms": [
+    [
+      0.2130950689315796,
+      0.17760920524597168,
+      0.2687017023563385
+    ],
+    [
+      0.17658059298992157,
+      0.1195606216788292,
+      0.24903865158557892
+    ]
+  ],
+  "derivative_rms": [
+    [
+      1.131708025932312,
+      0.7530487179756165,
+      1.607877492904663
+    ],
+    [
+      0.9003525972366333,
+      0.7459504008293152,
+      1.1431490182876587
+    ],
+    [
+      157.6758270263672,
+      156.7786407470703,
+      159.43075561523438
+    ],
+    [
+      0.6815299987792969,
+      0.4531376361846924,
+      0.9685736894607544
+    ]
+  ],
+  "derivative_scaling": "Per-current RMS over training observations only",
+  "input_transfer_mode": "device_resident",
+  "feature_preparation_s": 38.56211940001231,
+  "input_channels": 28,
+  "cpu_threads": 1,
+  "shuffled_batch_seed": 2,
+  "precision": "float32; TF32 off",
+  "source_index": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "n_train": 1402,
+  "n_val": 156,
+  "n_test": 389,
+  "epochs": 100,
+  "batch_size": 64,
+  "updates": 2200,
+  "parameters": 65983,
+  "additional_parameters": 132,
+  "device": "NVIDIA GeForce RTX 4090",
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "scheduler": "CosineAnnealingLR, per optimizer step",
+  "best_epoch": 86,
+  "best_val_coef_mse": 0.023667676374316216,
+  "train_s": 515.1740132999839,
+  "test_s": 0.45308253999101,
+  "epoch_evaluation_s": 205.29405010002665,
+  "test_batch": 128,
+  "test_repeats": 10,
+  "property_metrics": {
+    "300": {
+      "baseline": {
+        "D_median_pct": 13.026870995198678,
+        "t_median_rmse": 0.080145069327999
+      },
+      "derivative": {
+        "D_median_pct": 11.12719416042864,
+        "t_median_rmse": 0.06924609719236208
+      },
+      "center": {
+        "D_median_pct": 42.61466375642045,
+        "t_median_rmse": 0.19205999089131803
+      },
+      "paired_change": {
+        "D_median_pct": -1.85186214694364,
+        "t_median_rmse": -0.010172557788607733
+      }
+    },
+    "389": {
+      "baseline": {
+        "D_median_pct": 12.578030942052562,
+        "t_median_rmse": 0.07937628832427249
+      },
+      "derivative": {
+        "D_median_pct": 10.82554142681822,
+        "t_median_rmse": 0.06741548452375733
+      },
+      "center": {
+        "D_median_pct": 42.49785733281759,
+        "t_median_rmse": 0.19523227893609055
+      },
+      "paired_change": {
+        "D_median_pct": -2.067825179531445,
+        "t_median_rmse": -0.010020100946406055
+      }
+    }
+  },
+  "checkpoint": "derivative_input_290_results/checkpoints/seed1/gaussian_noisy__3__fno",
+  "weight_sha256": "c4248d02a393b848aebea332a4d704619d4a0c15d95d5bbce11b8c65fdf506c6",
+  "test_s_at_fit": 0.43301198999397456,
+  "baseline_test_s_at_fit": 0.1690538499969989,
+  "baseline_test_s_same_protocol": 0.42144342000829055,
+  "inference_timing_protocol": "paired_heldout_only_v1"
+}
