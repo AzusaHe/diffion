@@ -366,7 +366,20 @@ class Losses:
         if self.w["prior"] > 0:                       # pull toward the starting theta (e.g. the FNO estimate)
             L["prior"] = ((p["phi"] - S["phi0"]) ** 2).mean()
             tot = tot + self.w["prior"] * L["prior"]
+        if self.w.get("curve_anchor", 0.) > 0:
+            d, tplus = anchor_curves(torch.sigmoid(p["phi"]), S["anchor_basis"])
+            relative_d = torch.linalg.vector_norm(d - S["anchor_d"]) / S["anchor_d_norm"]
+            relative_t = torch.linalg.vector_norm(tplus - S["anchor_t"]) / S["anchor_t_norm"]
+            L["curve_anchor"] = 0.5 * (relative_d + relative_t)
+            tot = tot + self.w["curve_anchor"] * L["curve_anchor"]
         return tot, L
+
+
+def anchor_curves(theta, basis):
+    """D in units of 1e-12 m²/s and dimensionless t+, for relative L2 anchoring."""
+    d = torch.exp(math.log(20.) * (basis * theta[..., None, :4]).sum(-1))
+    tplus = -0.25 + 1.25 * (basis * theta[..., None, 4:]).sum(-1)
+    return d, tplus
 
 
 # ------------------------------------------------------------------------------------------------ training
@@ -415,7 +428,7 @@ def train_batch(ys, iotas, theta0s, build, seeds, steps=5000, lr=1e-3, phi_lr_mu
                 fit_v=False, fit_lbfgs_iters=0, prefit_cache=None, freeze=(), residual="strong", hard_bc=False,
                 obs=None, init_params=None, cache_tag="", return_params=False, observation_stats=None,
                 spatial_derivative_weight=0.0, evaluate_spatial_derivatives=False,
-                snapshot_steps=(), snapshot_callback=None, graph_cache=None):
+                snapshot_steps=(), snapshot_callback=None, graph_cache=None, curve_anchor_theta=None):
     """Train len(ys) independent PINNs together. Returns one result dict per fit (format of jax_pinn.train).
 
     Stages (each skipped when its count is 0; all 0 except `steps` is the total-loss training):
@@ -498,6 +511,24 @@ def train_batch(ys, iotas, theta0s, build, seeds, steps=5000, lr=1e-3, phi_lr_mu
     stacked = _stack(P)
     params = _rebuild(stacked, iter([x.to(device) for x in _leaves(stacked)]))
     S["phi0"] = params["phi"].detach().clone()
+    if LS.w.get("curve_anchor", 0.) > 0:
+        if curve_anchor_theta is None:
+            raise ValueError("Curve anchoring requires a fixed reference for each material")
+        refs = np.asarray(curve_anchor_theta, dtype=float)
+        if refs.shape != (B, 8) or not np.isfinite(refs).all() or np.any((refs < 0.) | (refs > 1.)):
+            raise ValueError("Invalid fixed anchor coefficients")
+        lo = np.maximum(0., np.nanmin(ys, axis=(1, 2, 3)))
+        hi = np.minimum(2., np.nanmax(ys, axis=(1, 2, 3)))
+        if np.any(hi <= lo):
+            raise ValueError("Cannot anchor curves on an empty observation interval")
+        u = torch.tensor(np.linspace(lo / 2., hi / 2., 301, axis=1), dtype=dtype, device=device)
+        S["anchor_basis"] = torch.stack(((1-u)**3, 3*u*(1-u)**2, 3*u**2*(1-u), u**3), dim=-1)
+        # Represent the frozen reference with the same float32 logit/sigmoid mapping
+        # as the optimizer, so the anchor has exactly zero gradient at its own start.
+        ref = torch.tensor(np.log(refs / (1. - refs)), dtype=dtype, device=device).sigmoid()
+        S["anchor_d"], S["anchor_t"] = anchor_curves(ref, S["anchor_basis"])
+        for key in ("anchor_d", "anchor_t"):
+            S[key + "_norm"] = torch.linalg.vector_norm(S[key], dim=-1).clamp_min(1.e-8)
     n_leaves = len(_leaves(params))
     is_phi = [False] * (n_leaves - 1) + [True]
     is_frozen = [z for k in params for z in [k in freeze] * len(_leaves(params[k]))]

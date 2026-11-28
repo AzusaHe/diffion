@@ -1,0 +1,80 @@
+{
+  "protocol": {
+    "domain": "gaussian_noisy",
+    "dataset_revision": "corrected_grid_native_v1",
+    "currents": 1,
+    "architecture": "conv_mlp",
+    "seed": 0,
+    "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+    "weight_sha256": "94aba5970d5de4b44258dbe89c7c8cee8d4df08288208ad37f0ce5c602e36380",
+    "source_grid": [
+      290,
+      151
+    ],
+    "steps": 150,
+    "candidate_rates": [
+      1e-05,
+      0.0001,
+      0.001
+    ],
+    "objective": "FV conservation residual",
+    "chunk": 32
+  },
+  "seed": 0,
+  "domain": "gaussian_noisy",
+  "currents": 1,
+  "architecture": "conv_mlp",
+  "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    290,
+    151
+  ],
+  "device": "NVIDIA GeForce RTX 4090",
+  "n_train": 1402,
+  "n_val": 100,
+  "n_test": 389,
+  "parameters": 23999,
+  "train_s": 5.41556400002446,
+  "ttt_steps": 150,
+  "ttt_lr": 1e-05,
+  "validation_score_by_rate": {
+    "1e-05": 0.36792976906919417,
+    "0.0001": 2.799624211824365,
+    "0.001": 3.528771315513281
+  },
+  "ct_scale": 1.0732000015309686,
+  "validation_score": "median per-material mean squared log-D error, 201 points on own observed interval",
+  "optimizer": "AdamW, independent copy of every parameter per material",
+  "test_batch": 32,
+  "test_repeats": 1,
+  "tune_s": 19.042669799760915,
+  "shared_train": true,
+  "test_s": 18.427705400041305,
+  "ttt_s": 18.427705400041305,
+  "base_test_s": 0.0027229400002397597,
+  "validation_preprocessing_s": 1.7673345003277063,
+  "test_preprocessing_s": 1.8426383001497015,
+  "summary": {
+    "300": {
+      "D_before": 10.369284810532832,
+      "D_after": 45.41686644867329,
+      "t_before": 0.10934707057150547,
+      "t_after": 0.15468559681354824,
+      "D_improved": 5,
+      "t_improved": 90,
+      "median_paired_D_delta": 34.57701822199841,
+      "median_paired_t_delta": 0.058578758916576934
+    },
+    "389": {
+      "D_before": 9.89938099840452,
+      "D_after": 45.969773828870366,
+      "t_before": 0.11061781819233063,
+      "t_after": 0.14696752159210363,
+      "D_improved": 6,
+      "t_improved": 126,
+      "median_paired_D_delta": 35.616598851667504,
+      "median_paired_t_delta": 0.050574868438119966
+    }
+  }
+}

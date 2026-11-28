@@ -87,9 +87,12 @@ class SingleFitGraphCache:
     """Share graph setup across cases with identical shapes and Adam settings.
 
     All valid native observations still enter each update. Only one observation
-    shape and up to five optimizer graphs are retained at a time.
+    shape and up to ``max_graphs`` optimizer graphs are retained at a time.
     """
-    def __init__(self):
+    def __init__(self, max_graphs=5):
+        if max_graphs < 1:
+            raise ValueError("At least one reusable optimizer graph is required")
+        self.max_graphs = max_graphs
         self._shape = None
         self._graphs = OrderedDict()
         self._draws = OrderedDict()
@@ -123,7 +126,7 @@ class SingleFitGraphCache:
                loss.n_fv_times, loss.residual, loss.obs.n_bins, loss.obs.n_gauss)
         if key not in self._graphs:
             start = perf_counter()
-            if len(self._graphs) >= 5:
+            if len(self._graphs) >= self.max_graphs:
                 self._graphs.popitem(last=False)
             self._graphs[key] = _AdamUpdate(params, function, draws, rates, multipliers, observations)
             stream.synchronize()

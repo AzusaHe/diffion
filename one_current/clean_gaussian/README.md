@@ -33,6 +33,34 @@ python one_current/clean_gaussian/report.py --corrected-noisy-only
 
 Use the CPU environment with NumPy 2.3.3, SciPy 1.16.2, Numba 0.62.1, cma 4.6.0, scikit-optimize 0.10.2 and scikit-learn 1.7.1. The per-material evaluations and timing arrays are in `corrected_noisy_results/derivative_free_290`. The reported property errors compare each material's inferred and true curves over its observed concentration interval for that current selection. `fine_df_accuracy_cost.csv` summarizes the conditions and `fine_df_materials.csv` gives each material's property errors, calls and timing. The original clean FNO starter used 20 × 13 inputs. The corrected Gaussian FNO starter uses 290 × 151 inputs.
 
+## 290-grid inverse models and PINNs
+
+The first publication covers 118 conditions, including 6 TTT comparisons, 24 derivative-input checkpoints and 88 PINN conditions. All 38,070 material-level scores can be downloaded from the HTML. These PINN conditions include unanchored corrected-noise FNO + TTT starts and matched center, plain FNO and derivative-input FNO comparisons. The campaign protocol also specifies the follow-up FNO + TTT anchor comparisons and matching clean controls.
+
+The **290-grid PINN and inverse models** tab covers the new experiments on the same 290 × 151 observations. Completed conditions also appear in **Accuracy**. The inverse models use 1,402 training, 156 validation and 389 held-out materials. The PINNs use the original first 300 held-out materials. A one-current experiment uses the first current of the corresponding three-current selection. Each property score uses 301 points on that material's measured concentration interval clipped to [0, 2].
+
+### 290-grid test-time training and derivative conditioning
+
+TTT starts each material with an independent copy of its seed-0 290 × 151 network. It makes 150 AdamW updates minimizing the finite-volume residual on that material. As in the original protocol, the first 100 validation materials select the learning rate from 0.00001, 0.0001 and 0.001 by median log-D MSE. The frozen predictions are saved as the zero-update control. The report compares accuracy before and after TTT and gives the number of materials with lower error.
+
+The derivative-input comparison adds four measured features per current to the original inputs. These are the first time derivative and the first two spatial derivatives of concentration, and the spatial derivative of the velocity reconstructed from concentration. Interior time differences use the actual neighboring time intervals. Endpoints use one-sided differences, and invalid observations are masked. The features have separate train-only RMS scales. A zero-initialized projection feeds the added features to the first layer, preserving the original network function at initialization. The FNO adds 44 real weights at one current and 132 at three. The CNN-MLP adds 108 at either current count. Each domain, current count and family is trained independently on the original 100-epoch schedule and seeds.
+
+```powershell
+$bench = "one_current/clean_gaussian"
+python "$bench/ttt_290.py" --domain gaussian_noisy --arch fno --currents 1 3 --chunk 32
+python "$bench/ttt_290.py" --domain gaussian_noisy --arch conv_mlp --currents 1 3 --chunk 32
+python "$bench/ttt_290.py" --domain clean --arch fno --currents 1 3 --chunk 32
+python "$bench/derivative_input_290.py" --domains clean gaussian_noisy --currents 1 3 --seeds 0 1 2
+```
+
+### 500-update PINNs and property anchoring
+
+For each material, all PINN arms use the same concentration and velocity architecture, training schedule and collocation policy as the wider clean 290 × 151 experiment. The standard arm uses 500 joint updates. The three data-first arms share 236 field-prefit and 139 joint updates, then have separate 125-update correction branches with observation weight 0.01, 1 or 100. The seed-0 FNO, FNO + TTT and derivative-input FNO all use the matching 290 × 151 observations. A center start sets the eight normalized coefficients to 0.5. The 150 updates of a TTT start are charged separately.
+
+Goel et al., *PDEInvBench* (TMLR, 2026, equations 5–6 and section 5.2), regularize a predicted parameter vector toward a frozen network prediction and evaluate derivatives as inverse-model inputs. Here the PINN anchor uses the **two curves from that run's own starting coefficients**. At center these come entirely from the eight coefficients at 0.5. At FNO and FNO + TTT starts they come from the plain and adapted predictions, respectively. Each of the three starts is compared at α = 0 and 1 for both domains, both current counts and all four PINN methods. The derivative-input FNO supplies an additional unanchored start for every method, domain and current count. On the observed interval, each property's change is measured by its relative L₂ distance from its reference. The loss adds the mean of the two distances with weight α. A fixed scale of 10⁻¹² m²/s is divided out of D before computing the ratio. A denominator floor of 10⁻⁸ is applied in the scaled units. Test material labels enter only the evaluation.
+
+Use `python -m one_current.clean_gaussian.pinn290_refinement --help` to select the domain, starts, anchor and correction weights. The scored PINN outputs are in `pinn290_refinement_results`, and resumable per-material field weights are in the local cache. `python one_current/clean_gaussian/report.py --corrected-noisy-only` refreshes the report and the summary and material CSV files from completed conditions.
+
 ## Reproduce the original clean and historical experiments
 
 Earlier standalone PINN and TTT exports retain their original observation provenance. Use `all_accuracy_cost.csv` and the HTML's domain selector for the clean and corrected-Gaussian comparison.

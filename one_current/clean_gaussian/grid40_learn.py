@@ -25,7 +25,7 @@ class ConvMLP(nn.Module):
         self.net = nn.Sequential(nn.Linear(currents * (3 * 13 * 14 + 1), 40), nn.GELU(),
                                  nn.Linear(40, 40), nn.GELU(), nn.Linear(40, 8))
 
-    def forward(self, features):
+    def forward(self, features, first_pass_addition=None):
         batch, _, n_time, n_space = features.shape
         k = self.currents
         # Stack each current separately in the batch to share the convolution.
@@ -33,10 +33,13 @@ class ConvMLP(nn.Module):
         fields = fields.reshape(batch*k, 4, n_time, n_space)
         fields = fields[:, [0, 1, 3, 2]]
         valid = fields[:, 3:4, :, 0]
-        for _ in range(COARSENING_PASSES[self.n_space]):
+        for level in range(COARSENING_PASSES[self.n_space]):
             # Reuse the same kernel and bias at both resolutions. Transport the
             # validity mask alongside the three first-stage learned channels.
-            first = F.gelu(F.conv2d(fields, self.conv.weight, self.conv.bias, stride=2, padding=1))
+            first = F.conv2d(fields, self.conv.weight, self.conv.bias, stride=2, padding=1)
+            if level == 0 and first_pass_addition is not None:
+                first = first + first_pass_addition
+            first = F.gelu(first)
             valid = F.max_pool1d(valid, kernel_size=3, stride=2, padding=1)
             mask = valid.unsqueeze(-1).expand(-1, 1, -1, first.shape[-1])
             fields = torch.cat((first * mask, mask), dim=1)

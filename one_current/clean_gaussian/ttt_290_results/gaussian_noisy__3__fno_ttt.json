@@ -1,0 +1,80 @@
+{
+  "protocol": {
+    "domain": "gaussian_noisy",
+    "dataset_revision": "corrected_grid_native_v1",
+    "currents": 3,
+    "architecture": "fno",
+    "seed": 0,
+    "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+    "weight_sha256": "4c708ba0a8eb1fcbae653f405c9ece81ff8a214487f6257822fb039a52dd0e50",
+    "source_grid": [
+      290,
+      151
+    ],
+    "steps": 150,
+    "candidate_rates": [
+      1e-05,
+      0.0001,
+      0.001
+    ],
+    "objective": "FV conservation residual",
+    "chunk": 32
+  },
+  "seed": 0,
+  "domain": "gaussian_noisy",
+  "currents": 3,
+  "architecture": "fno",
+  "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    290,
+    151
+  ],
+  "device": "NVIDIA GeForce RTX 4090",
+  "n_train": 1402,
+  "n_val": 100,
+  "n_test": 389,
+  "parameters": 65851,
+  "train_s": 201.1796029000543,
+  "ttt_steps": 150,
+  "ttt_lr": 1e-05,
+  "validation_score_by_rate": {
+    "1e-05": 0.3730997706524335,
+    "0.0001": 2.6102362879904564,
+    "0.001": 3.161652711149209
+  },
+  "ct_scale": 1.0889420363893292,
+  "validation_score": "median per-material mean squared log-D error, 201 points on own observed interval",
+  "optimizer": "AdamW, independent copy of every parameter per material",
+  "test_batch": 32,
+  "test_repeats": 1,
+  "tune_s": 72.5266776997596,
+  "shared_train": true,
+  "test_s": 192.44387129996903,
+  "ttt_s": 192.44387129996903,
+  "base_test_s": 0.17214952000649647,
+  "validation_preprocessing_s": 0.5411610002629459,
+  "test_preprocessing_s": 2.090880799922161,
+  "summary": {
+    "300": {
+      "D_before": 12.987782572864027,
+      "D_after": 47.14872835895763,
+      "t_before": 0.07545641998138822,
+      "t_after": 0.12095091930653917,
+      "D_improved": 5,
+      "t_improved": 68,
+      "median_paired_D_delta": 33.75388993489113,
+      "median_paired_t_delta": 0.04995715279962892
+    },
+    "389": {
+      "D_before": 12.713850728490533,
+      "D_after": 47.02709318506505,
+      "t_before": 0.07562869898072931,
+      "t_after": 0.11473396613685623,
+      "D_improved": 6,
+      "t_improved": 92,
+      "median_paired_D_delta": 33.721103722005765,
+      "median_paired_t_delta": 0.04653808186595041
+    }
+  }
+}

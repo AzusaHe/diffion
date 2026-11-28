@@ -8,10 +8,12 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import transport290_report
     from .equal_budget_report import summary
     from .fine_df_report import build_fine_df, METHODS
     from .grid_comparison_report import GRIDS, grid_figures, model_name, result_folder, slug_for
 else:
+    import transport290_report
     from equal_budget_report import summary
     from fine_df_report import build_fine_df, METHODS
     from grid_comparison_report import GRIDS, grid_figures, model_name, result_folder, slug_for
@@ -346,6 +348,7 @@ def apply_corrected(root, payload, errors):
             assert verified["grids"][str(w)]["indexed_source_sha256"]==prep[str(w)]["source_sha256"]
         corrected["source_inventory"]=verified
     payload["corrected_noisy"]=corrected
+    transport290_report.build(root,payload,errors)
     return corrected
 
 
@@ -391,12 +394,16 @@ def corrected_exports(payload):
                 pipeline_s_including_mean_init=s+r["initialization_s_per_material"],evaluations=e,status=fine["stops"][stop],
                 dataset_revision=r["dataset_revision"],initialization_grid=r["initialization_grid"]))
     exports["fine_df_materials.csv"]=write_rows(rows)
+    if payload.get("transport290"):
+        exports.update(transport290_report.exports(payload["transport290"]))
     return exports
 
 
 def add_corrected_view(root, html):
     start,end="/* BEGIN CORRECTED NOISE */","/* END CORRECTED NOISE */"
-    script=start+"\n"+(root/"corrected_noise_view.js").read_text(encoding="utf-8")+"\n"+end
+    sources=("transport290_view.js","transport290_plots.js","corrected_noise_view.js")
+    script="\n".join((start,*((root/name).read_text(encoding="utf-8") for name in sources),end))
+    html=transport290_report.inject(root,html)
     if start in html:
         html=html[:html.index(start)]+script+html[html.index(end)+len(end):]
     def replace(old,new):
@@ -413,6 +420,7 @@ def add_corrected_view(root, html):
     replace('pipeline_s_including_mean_init,evaluations,status"];','pipeline_s_including_mean_init,evaluations,status,dataset_revision,initialization_grid"];')
     replace('e,fine.stops[stop]].join(",")', 'e,fine.stops[stop],r.dataset_revision,r.initialization_grid].join(",")')
     replace('let h=title("Property accuracy versus inference cost")','if(revisionCorrected())revisionSolverPoints(points,idx);\nlet h=title("Property accuracy versus inference cost")')
+    replace('if(revisionCorrected())revisionSolverPoints(points,idx);','transportPoints(points,idx);\nif(revisionCorrected())revisionSolverPoints(points,idx);')
     replace("function finePlot(){", "function finePlot(){if(revisionCorrected()&&DB.corrected_noisy.derivative_free_current_counts.length===1)return revisionSingleCountPlot();")
     if start not in html:replace("function groupTable(", script+"\nfunction groupTable(")
     replace("function refreshMaterials(){","function refreshMaterials(){revisionMethodMenu();")

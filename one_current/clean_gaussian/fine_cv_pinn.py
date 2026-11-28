@@ -128,28 +128,44 @@ def save_pack(path, data):
 
 
 def fit(mid, domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, materials=8, graph_cache=None):
+    path = field_file(mid, domain, count, start, hidden_widths, updates, materials)
+    z0 = np.full(8, .5) if start == "center" else starts(domain, count, materials)[material_rows()[mid]]
+    return fit_observation(mid, domain, count, start, path, z0, hidden_widths, updates, graph_cache,
+                           lambda: observation(mid, domain, count))
+
+
+def fit_observation(mid, domain, count, start, path, z0, hidden_widths, updates, graph_cache,
+                    load_observations, *, methods=METHODS, provenance=None, anchor_weight=0.,
+                    anchor_theta=None, device="cuda"):
+    """Run the original field/parameter schedule on an explicitly identified set of observations."""
     prefit_steps, joint_steps, correction_steps = STAGES_BY_UPDATES[updates]
     split = prefit_steps + joint_steps
-    path = field_file(mid, domain, count, start, hidden_widths, updates, materials)
     pack = torch.load(path, map_location="cpu", weights_only=True) if path.exists() else {}
     if pack and tuple(pack.get("hidden_widths", BASE_WIDTHS)) != hidden_widths:
         raise ValueError(f"Incompatible network architecture in {path}")
     if pack and pack.get("total_updates", 400) != updates:
         raise ValueError(f"Incompatible update budget in {path}")
-    if all(method in pack for method in METHODS):
+    if pack and provenance is not None and pack.get("provenance") != provenance:
+        raise ValueError(f"Incompatible source or initializer in {path}")
+    if all(method in pack for method in methods):
         return False
-    y, ions, chosen, stats = observation(mid, domain, count)
-    z0 = np.full(8, .5) if start == "center" else starts(domain, count, materials)[material_rows()[mid]]
+    y, ions, chosen, stats = load_observations()
     grid = engine.ObsGrid(np.arange(y.shape[1]), 290, 2)
     width = 32 if hidden_widths == BASE_WIDTHS else hidden_widths
-    options = dict(width=width, depth=3, dtype=DTYPE, device="cuda", obs=grid, n_res=64,
+    options = dict(width=width, depth=3, dtype=DTYPE, device=device, obs=grid, n_res=64,
                    n_times=6, n_cells=12, log_every=5000, fit_v=True, spatial_derivative_weight=0.,
                    observation_stats=[stats], lbfgs_iters=0, fit_lbfgs_iters=0)
     pack.update(id=mid, hidden_widths=hidden_widths, total_updates=updates, current_indices=chosen.tolist(), theta0=z0.tolist(),
                 lo=float(np.nanmin(y)), hi=float(np.nanmax(y)), n_valid=stats["mask"].sum(1).tolist(),
                 vscale=float(stats["vscale"]), mean_c=float(stats["mean_c"]))
+    if provenance is not None:
+        pack["provenance"] = provenance
+    if anchor_weight:
+        options["curve_anchor_theta"] = np.asarray(anchor_theta)[None]
 
     def train(theta, step_ids, kwargs):
+        if anchor_weight:
+            kwargs["w"] = dict(kwargs["w"], curve_anchor=anchor_weight)
         states = {}
         graph_stats = graph_cache.stats() if graph_cache is not None else {}
         started = time.perf_counter()
@@ -160,7 +176,8 @@ def fit(mid, domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, mater
         rows = engine.train_batch(y[None], ions[None], np.asarray(theta)[None], "cv", [mid],
                                   snapshot_steps=step_ids, snapshot_callback=capture, graph_cache=graph_cache,
                                   **(options | kwargs))
-        torch.cuda.synchronize()
+        if device == "cuda":
+            torch.cuda.synchronize()
         wall = time.perf_counter()-started
         if rows[0]["stopped_by_wall"] or rows[0]["steps"] != max(step_ids) or rows[0]["evals"] != max(step_ids):
             raise RuntimeError(f"Incomplete schedule for material {mid}: {rows[0]['steps']}")
@@ -173,30 +190,33 @@ def fit(mid, domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, mater
                              for key,value in graph_cache.stats().items()})
         return states, wall, execution
 
-    if "standard" not in pack:
+    if "standard" in methods and "standard" not in pack:
         shots, wall, mode = train(z0, (0, split, updates), dict(steps=updates, lr=1.e-3, phi_lr_mult=.1,
                             w=dict(data=1., vdata=1., pde=100., vol=100., bc=100.)))
         pack["standard"] = dict(shots=shots, stage1_s=shots[split]["elapsed"], stage2_s=wall-shots[split]["elapsed"], **mode)
         save_pack(path, pack)
         print(f"{domain} {count} {start} {mid} standard: {wall:.2f}s", flush=True)
+    if not any(method.startswith("correction_") for method in methods):
+        return True
     if "base" not in pack:
         shots, wall, mode = train(z0, (0, prefit_steps, split), dict(fit_steps=prefit_steps, fit_lr=1.e-3, steps=joint_steps, lr=1.e-4,
                             phi_lr_mult=10., w=dict(data=.01, vdata=1., pde=1., vol=1., bc=1.)))
         np.testing.assert_array_equal(shots[0]["theta"], shots[prefit_steps]["theta"])
-        base = tree_map(shots[split]["params"], lambda t: t.to("cuda"))
+        base = tree_map(shots[split]["params"], lambda t: t.to(device))
         begin = time.perf_counter()
-        correction = make_corrections(base, [stats], grid, "cuda", hidden_widths=hidden_widths)[0]
-        torch.cuda.synchronize()
+        correction = make_corrections(base, [stats], grid, device, hidden_widths=hidden_widths)[0]
+        if device == "cuda":
+            torch.cuda.synchronize()
         setup = time.perf_counter()-begin
         pack["base"] = dict(shots=shots, stage1_s=wall, correction=correction, setup_s=setup, initial_hash=digest(correction), **mode)
         save_pack(path, pack)
         del base
         print(f"{domain} {count} {start} {mid} shared {split}: {wall:.2f}s", flush=True)
     base = pack["base"]
-    for method, wd in (("correction_w1", 1.), ("correction_w100", 100.)):
-        if method in pack:
+    for method, wd in (("correction_w001", .01), ("correction_w1", 1.), ("correction_w100", 100.)):
+        if method not in methods or method in pack:
             continue
-        # train_batch stacks and copies these tensors. Both arms restart the sampler identically.
+        # train_batch stacks and copies these tensors. Each branch restarts the same sampler.
         init = tree_map(base["correction"], lambda t: t.clone())
         assert digest(init) == base["initial_hash"]
         shots, wall, mode = train(base["shots"][split]["theta"], (0, correction_steps), dict(steps=correction_steps, lr=1.e-3, phi_lr_mult=1.,
@@ -208,8 +228,8 @@ def fit(mid, domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, mater
         assert abs(shots[0]["v"]-base["shots"][split]["v"]) < 1.e-5 * (1.+base["shots"][split]["v"])
         pack[method] = dict(shots=shots, final_s=wall, stage2_s=wall + base["setup_s"],
                             initial_hash=digest(shots[0]["params"]), **mode)
-        if method == "correction_w100":
-            assert pack[method]["initial_hash"] == pack["correction_w1"]["initial_hash"]
+        assert all(pack[m]["initial_hash"] == pack[method]["initial_hash"]
+                   for m in methods if m.startswith("correction_") and m in pack)
         save_pack(path, pack)
         print(f"{domain} {count} {start} {mid} {method}: {wall:.2f}s", flush=True)
     return True
