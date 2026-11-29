@@ -281,6 +281,15 @@ class Losses:
         """Stage-1 field fitting on the requested values and observed spatial slopes."""
         return self.observation_objective(self.observed_terms(p, S))
 
+    @staticmethod
+    def physics_mse(values, S):
+        """Average pointwise physics residuals only over currents with an observed interval."""
+        if "physics_current_mask" not in S:
+            return values.square().mean()
+        mask = S["physics_current_mask"]
+        per_current = values.reshape(values.shape[0], -1).square().mean(dim=1)
+        return torch.where(mask, per_current, 0.).sum() / mask.sum()
+
     def loss_cv(self, p, S, x, t):
         th = torch.sigmoid(p["phi"])
         tm, vs = S["tmax"], S["vscale"]
@@ -301,8 +310,9 @@ class Losses:
         tb = t[:, :256]
         wall = vmap(lambda ts, io: vmap(lambda b: torch.stack([J_point(torch.zeros_like(b), b, io) - io,
                                                                J_point(torch.ones_like(b), b, io) - io]))(ts))(tb, S["iotas"])
-        L = dict(self.observed_terms(p, S), pde=(rc ** 2).mean() / S["st"] ** 2,
-                 vol=(rv ** 2).mean() / (vs * S["st"]) ** 2, bc=(wall ** 2).mean() / (S["iotas"] ** 2).mean())
+        L = dict(self.observed_terms(p, S), pde=self.physics_mse(rc, S) / S["st"] ** 2,
+                 vol=self.physics_mse(rv, S) / (vs * S["st"]) ** 2,
+                 bc=self.physics_mse(wall, S) / self.physics_mse(S["iotas"], S))
         w = self.w
         data = self.observation_objective(L, w["vdata"])
         return w["data"] * data + w["pde"] * L["pde"] + w["vol"] * L["vol"] + w["bc"] * L["bc"], L
@@ -335,8 +345,9 @@ class Losses:
 
         ts = t[:, :self.n_fv_times]
         rc, rv, wall = vmap(lambda tt, io: vmap(lambda b: line(b, io))(tt))(ts, S["iotas"])
-        L = dict(self.observed_terms(p, S), pde=(rc ** 2).mean() / S["st"] ** 2,
-                 vol=(rv ** 2).mean() / (vs * S["st"]) ** 2, bc=(wall ** 2).mean() / (S["iotas"] ** 2).mean())
+        L = dict(self.observed_terms(p, S), pde=self.physics_mse(rc, S) / S["st"] ** 2,
+                 vol=self.physics_mse(rv, S) / (vs * S["st"]) ** 2,
+                 bc=self.physics_mse(wall, S) / self.physics_mse(S["iotas"], S))
         w = self.w
         data = self.observation_objective(L, w["vdata"])
         return w["data"] * data + w["pde"] * L["pde"] + w["vol"] * L["vol"] + w["bc"] * L["bc"], L
@@ -356,8 +367,8 @@ class Losses:
         th = torch.sigmoid(p["phi"])
         rv, j1, q0 = vmap(lambda ts, io: vmap(lambda b: self.build2_line(p, th, b, io, S))(ts))(t, S["iotas"])
         L = dict(data=self.data_loss(p, S) / S["sigma"] ** 2, pde=torch.zeros_like(rv[0, 0, 0]),
-                 vol=(rv ** 2).mean() / (S["vscale"] * S["st"]) ** 2,
-                 bc=((j1 ** 2).mean() + (q0 ** 2).mean()) / (S["iotas"] ** 2).mean())
+                 vol=self.physics_mse(rv, S) / (S["vscale"] * S["st"]) ** 2,
+                 bc=(self.physics_mse(j1, S) + self.physics_mse(q0, S)) / self.physics_mse(S["iotas"], S))
         w = self.w
         return w["data"] * L["data"] + w["vol"] * L["vol"] + w["bc"] * L["bc"], L
 
@@ -488,6 +499,10 @@ def train_batch(ys, iotas, theta0s, build, seeds, steps=5000, lr=1e-3, phi_lr_mu
     if observation_stats is not None:
         for key in ("times", "end_times"):
             S[key] = torch.tensor(np.stack([s[key] for s in st]), device=device, dtype=dtype)
+        if any(np.any(s["end_times"] <= 0.) for s in st):
+            if any(np.all(s["end_times"] <= 0.) for s in st):
+                raise ValueError("PINN fitting needs at least one current with a positive observed horizon")
+            S["physics_current_mask"] = S["end_times"] > 0.
     if isinstance(width, (tuple, list)):
         if not width or any(not isinstance(wi, (int, np.integer)) or wi <= 0 for wi in width):
             raise ValueError("Explicit hidden widths must be positive integers")

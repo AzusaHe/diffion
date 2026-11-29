@@ -1,5 +1,9 @@
 /cache/*
 !/cache/preparation.json
+!/cache/preparation_40x26.json
+!/cache/preparation_80x52.json
+!/cache/preparation_160x104.json
+!/cache/preparation_290x151.json
 !/cache/cnn_clean_prep.json
 !/cache/cnn_gaussian_noisy_prep.json
 !/cache/physics_validation.json

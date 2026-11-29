@@ -1,0 +1,141 @@
+{
+  "domain": "gaussian_noisy",
+  "currents": 3,
+  "start": "center",
+  "start_path": "center",
+  "start_sha256": "center",
+  "source_grid": [
+    290,
+    151
+  ],
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "dataset_revision": "corrected_grid_native_v1",
+  "anchor_weight": 0,
+  "anchor_reference": "center",
+  "anchor_reference_path": "center",
+  "anchor_reference_sha256": "center",
+  "anchor_points": 301,
+  "reference_policy": "start",
+  "total_updates": 500,
+  "method": "correction_w1",
+  "n_test": 8,
+  "test_s": 23.2090038000606,
+  "stage1_s": 11.606319700018503,
+  "stage2_s": 11.602684100042097,
+  "stages": {
+    "field_prefit": 236,
+    "joint": 139,
+    "correction": 125
+  },
+  "dtype": "float32",
+  "device": "cuda",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "warm_start_ttt_updates": 0,
+  "anchor_loss": "Mean of unsquared relative D and t+ curve L2 distances on 301 observed c points.",
+  "field_widths": [
+    3,
+    44,
+    47,
+    46,
+    1
+  ],
+  "per_layer_parameters": [
+    176,
+    2115,
+    2208,
+    47
+  ],
+  "per_field_parameters": 4546,
+  "base_nn_parameters": 9092,
+  "correction_nn_parameters": 9092,
+  "total_nn_parameters": 18184,
+  "material_logits": 8,
+  "total_parameters_including_material": 18192,
+  "trainable_parameters": 9100,
+  "trainable_parameters_per_stage": {
+    "field_prefit": 9092,
+    "joint": 9100,
+    "correction": 9100
+  },
+  "nonlinearities": {
+    "base": [
+      "tanh",
+      "tanh",
+      "tanh",
+      "linear"
+    ],
+    "correction": [
+      "sine",
+      "tanh",
+      "tanh",
+      "linear"
+    ]
+  },
+  "correction_data_weight": 1.0,
+  "adam": {
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0,
+    "lr_schedule": "One cosine schedule per stage, nominal minimum 1% of initial lr."
+  },
+  "step_settings": {
+    "field_prefit": {
+      "lr": 0.001,
+      "material_frozen": true,
+      "data": 1.0,
+      "vdata": 1.0,
+      "pde": 0.0,
+      "vol": 0.0,
+      "bc": 0.0
+    },
+    "joint": {
+      "lr": 0.0001,
+      "material_lr_multiplier": 10.0,
+      "data": 0.01,
+      "vdata": 1.0,
+      "pde": 1.0,
+      "vol": 1.0,
+      "bc": 1.0
+    },
+    "correction": {
+      "lr": 0.001,
+      "material_lr_multiplier": 1.0,
+      "data": 1.0,
+      "vdata": 1.0,
+      "pde": 1.0,
+      "vol": 1.0,
+      "bc": 1.0,
+      "frozen": [
+        "c",
+        "v",
+        "ms"
+      ]
+    }
+  },
+  "draw_seed": 0,
+  "field_initialization_seed": "Material ID",
+  "residual_points_per_current": 64,
+  "gauss_points_per_bin": 2,
+  "observable": "Measured concentration and separately reconstructed velocity for each current.",
+  "source_sha256": "bfcae21023fd9341f1eeefc02a7972c13fc861b84eee69fec7aefe5edd1781dd",
+  "source_folder": "Corrected_noisy_data/290_151_noised",
+  "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+  "initialization_grid": [],
+  "ttt_updates_by_id": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "reused_source": "pinn290_refinement_results/gaussian_noisy__3__correction_w1__center__anchor0.npz",
+  "reused_sha256": "816c28a13c9eb7bf1de7574f3641b47027f849511e193abc5384e99a1a2730af",
+  "correction_setup_s": 0.06835329986643046
+}

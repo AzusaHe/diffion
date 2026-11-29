@@ -95,7 +95,8 @@
     class InverseFigure extends AccuracyFigure {
         get state() { return preferences.inverse; }
         refresh() {
-            const rows=transportRows().filter(r=>r.experiment!=="PINN" && r.seed===transportSeed && r.subsets[transportCohort]);
+            const experimentFilter=this.getAttribute("experiment");
+            const rows=transportRows().filter(r=>r.experiment!=="PINN" && (!experimentFilter||r.experiment===experimentFilter) && r.seed===transportSeed && r.subsets[transportCohort]);
             if (!rows.length) { this.replaceChildren(); return; }
             const modes=[["TTT","Test-time training"],["Derivative inputs","Derivative inputs"]].filter(([id])=>rows.some(r=>r.experiment===id));
             if (!modes.length) { this.replaceChildren(); return; }
@@ -111,7 +112,7 @@
             });
             const caption="Median over "+selected[0].subsets[transportCohort].n+" materials, seed "+transportSeed+
                 ". Both predictions use each material’s observed concentration interval.";
-            this.display("Inverse-model accuracy",select("Comparison","experiment",modes,experiment)+select("Property","metric",metrics,metric),
+            this.display("Observed-range accuracy",(modes.length>1?select("Comparison","experiment",modes,experiment):"")+select("Property","metric",metrics,metric),
                 chart(entries,metric,["Baseline",experiment==="TTT"?"After TTT":"Derivatives"],caption,"transport-inverse"));
         }
     }
@@ -129,7 +130,9 @@
     class PinnFigure extends AccuracyFigure {
         get state() { return preferences.pinn; }
         refresh() {
-            const rows=transportRows().filter(r=>r.experiment==="PINN" && r.subsets["300"]);
+            const filterMethod=this.getAttribute("method"),filterAnchor=this.getAttribute("anchor");
+            const rows=transportRows().filter(r=>r.experiment==="PINN" && r.subsets["300"] && (!filterMethod||r.method===filterMethod) &&
+                (filterAnchor===null||String(r.anchor)===filterAnchor));
             if (!rows.length) { this.replaceChildren(); return; }
             const methods=methodOrder.filter(id=>rows.some(r=>r.method===id)).map(id=>[id,rows.find(r=>r.method===id).label]);
             if (!methods.length) { this.replaceChildren(); return; }
@@ -144,8 +147,8 @@
                 return {label:transportStart({start}),values:[1,3].map(count=>match(count)?.subsets["300"][metric])};
             });
             const caption="Final error after 500 updates on the same 300 materials. Each current count uses its own observed concentration interval.";
-            this.display("PINN accuracy by start and current count",select("Method","method",methods,method)+
-                select("Curve anchor","anchor",anchors,anchor)+select("Property","metric",metrics,metric),
+            this.display("Final accuracy by starting point",(filterMethod?"":select("Method","method",methods,method))+
+                (filterAnchor!==null?"":select("Curve anchor","anchor",anchors,anchor))+select("Property","metric",metrics,metric),
                 chart(entries,metric,["One current","Three currents"],caption,"transport-pinn"));
         }
     }

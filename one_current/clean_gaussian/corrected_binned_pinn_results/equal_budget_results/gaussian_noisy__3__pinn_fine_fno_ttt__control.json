@@ -1,0 +1,213 @@
+{
+  "budget": 1000,
+  "stages": {
+    "ttt": 150,
+    "field_prefit": 535,
+    "joint": 315
+  },
+  "test_s": 37.72664490004536,
+  "train_s": 0.0,
+  "forward_s": 0.0,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "test_batch": 1,
+  "source_domain": "gaussian_noisy",
+  "material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "current_indices": [
+    [
+      3,
+      0,
+      5
+    ],
+    [
+      2,
+      1,
+      4
+    ],
+    [
+      7,
+      2,
+      4
+    ],
+    [
+      0,
+      2,
+      7
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      2,
+      5,
+      6
+    ],
+    [
+      7,
+      5,
+      6
+    ],
+    [
+      7,
+      2,
+      6
+    ]
+  ],
+  "initialization": "fno_ttt",
+  "arm": "control",
+  "n_test": 8,
+  "solver_prefit": false,
+  "spatial_derivative_weight": 0.0,
+  "lbfgs_steps": 0,
+  "optimizer": "Adam PINN; FNO + TTT starts include 150 per-material AdamW updates",
+  "allocation": "Largest remainder using the original Adam phase proportions; ties in training order.",
+  "timing": "Includes all PINN stages and the measured forward solve when used. FNO + TTT initialization is accounted separately.",
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    40,
+    26
+  ],
+  "source_folder": "Corrected_noisy_data/40_26_noised",
+  "input_sha256": "3d9efcca1f25d33e915447af7ef2018a8947b3827d8615265750e04ef67c3b0b",
+  "source_sha256": "3f3d6f46fcbf4b253f918efd3249a51df0fea076dd73e1298d28c14da6be2e6c",
+  "candidate_material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "ineligible": [],
+  "observed_frames": [
+    [
+      13,
+      12,
+      13
+    ],
+    [
+      18,
+      17,
+      20
+    ],
+    [
+      13,
+      12,
+      12
+    ],
+    [
+      19,
+      21,
+      2
+    ],
+    [
+      22,
+      10,
+      5
+    ],
+    [
+      21,
+      4,
+      3
+    ],
+    [
+      2,
+      3,
+      2
+    ],
+    [
+      2,
+      26,
+      2
+    ]
+  ],
+  "singleton_policy": "Retain measured concentration and spatial concentration slopes. Velocity and positive-time collocation require an observed interval.",
+  "historical_source_grid": [
+    40,
+    104
+  ],
+  "currents": 3,
+  "method": "fine",
+  "initialization_grid": [
+    20,
+    13
+  ],
+  "start_sha256": "cb65116f579aa1bbe48587a812e578dfbb49de86da35d8fed7ad3f3359c994c3",
+  "start_path": "corrected_binned_pinn_results/starts/gaussian_noisy__3__fno_ttt.npz",
+  "stages_by_material": {
+    "2": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "3": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "11": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "21": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "22": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "32": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "37": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    },
+    "45": {
+      "ttt": 150,
+      "field_prefit": 535,
+      "joint": 315
+    }
+  },
+  "mixed_stages": false,
+  "ttt_updates": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+  ],
+  "pinn_updates": [
+    850,
+    850,
+    850,
+    850,
+    850,
+    850,
+    850,
+    850
+  ]
+}

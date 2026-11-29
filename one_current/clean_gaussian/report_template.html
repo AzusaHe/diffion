@@ -75,7 +75,8 @@ function accuracyTable(){
         const one=observations(a),three=observations(b);
         if(!one.length||!three.length)return "";
         const loss=a.arm==="slopes"?"With derivative loss":a.arm==="control"?"Control":"—";
-        return '<tr><td>'+esc(a.name)+'</td><td>'+loss+'</td><td>'+num(a.budget,0)+'</td><td>'+one.length+'</td>'+accuracyCells(a,one)+accuracyCells(b,three)+'</tr>';
+        const noiseLabel=typeof retestPrimaryRowLabel==="function"?retestPrimaryRowLabel(a,b):"";
+        return '<tr><td>'+esc(a.name)+noiseLabel+'</td><td>'+loss+'</td><td>'+num(a.budget,0)+'</td><td>'+one.length+'</td>'+accuracyCells(a,one)+accuracyCells(b,three)+'</tr>';
     },12,methods,findRun);
 }
 function equalBudgetDetails(){
@@ -180,14 +181,32 @@ let header=["domain","current_count","method","test_n","median_D_error_pct","med
 let out=[header];for(const r of Object.values(runs)){if(r.domain!==dom()||byId("family").value&&r.family!==byId("family").value)continue;out.push([r.domain,r.count,r.slug,r.n,...metrics(r.observations),r.training,r.tuning,r.meta.test_s,r.init_s,r.per_s,r.meta.device,r.meta.gate_status||""]);}let blob=new Blob([out.map(line=>line.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\r\n")],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="diffion_"+dom()+"_accuracy_cost.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function curve(th,c,property){let u=c/2,v=1-u,z=[v**3,3*u*v*v,3*u*u*v,u**3].reduce((s,b,i)=>s+b*th[i+(property==="D"?0:4)],0);return property==="D"?.1*Math.exp(Math.log(20)*z):-.25+1.25*z;}
 function figure(mat,a,b,prop){
-const L=Math.max(0,Math.min(a[3],b[3])),H=Math.min(2,Math.max(a[4],b[4]));const W=525,ht=257,x0=57,y0=20,pw=450,ph=175;
+const fits=[a,b].filter(Boolean),L=Math.max(0,Math.min(...fits.map(r=>r[3]))),H=Math.min(2,Math.max(...fits.map(r=>r[4])));const W=525,ht=257,x0=57,y0=20,pw=450,ph=175;
 const path=(th,l,h)=>Array.from({length:101},(_,k)=>{let x=l+(h-l)*k/100;return [x,curve(th,x,prop)];});
-let paths=[path(mat.truth,L,H),path(a.slice(5),Math.max(L,a[3]),Math.min(H,a[4])),path(b.slice(5),Math.max(L,b[3]),Math.min(H,b[4]))], vs=paths.flat().map(p=>p[1]),min=Math.min(...vs),max=Math.max(...vs),pad=Math.max((max-min)*.1,.001);
+let paths=[path(mat.truth,L,H),...[a,b].map(r=>r?path(r.slice(5),Math.max(L,r[3]),Math.min(H,r[4])):[])], vs=paths.flat().map(p=>p[1]),min=Math.min(...vs),max=Math.max(...vs),pad=Math.max((max-min)*.1,.001);
 let X=x=>x0+(x-L)*pw/(H-L),Y=y=>y0+ph-(y-min+pad)*ph/(max-min+2*pad),s='<svg viewBox="0 0 '+W+' '+ht+'" role="img" aria-label="'+(prop==="D"?"Diffusivity":"Transference number")+' versus dimensionless concentration">';
 for(let i=0;i<5;i++){let x=L+i*(H-L)/4,y=min-pad+i*(max-min+2*pad)/4;s+='<line x1="'+x0+'" x2="'+(x0+pw)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="#d8e1da"/><text text-anchor="end" x="'+(x0-6)+'" y="'+(Y(y)+4)+'" font-size="11">'+num(y,2)+'</text><text text-anchor="middle" x="'+X(x)+'" y="'+(y0+ph+18)+'" font-size="11">'+num(x,2)+'</text>';}
-paths.forEach((p,i)=>s+='<polyline fill="none" stroke="'+["#334646","#006b63","#a74328"][i]+'" stroke-width="'+[3,2.5,2.5][i]+'" '+(i===0?'stroke-dasharray="6 4"':'')+' points="'+p.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(" ")+'"/>');return s+'<text x="282" y="245" text-anchor="middle" font-size="13">Dimensionless concentration c</text></svg>';}
-function showCases(){let slug=byId("method").value,a=run(slug,1),b=run(slug,3);if(!a||!b)return "";let id=+byId("mat").value,ar=a.observations.find(v=>v[0]===id),br=b.observations.find(v=>v[0]===id);if(!ar||!br)return "";let m=materialMap[id],h=title('Material '+String(id).padStart(6,"0"))+'<p class="sub">'+esc(a.name)+' · '+(dom()==="clean"?"Clean":"Gaussian-noisy")+' concentration profiles</p><div class="legend"><span class="truth">Simulation truth</span><span class="one">One-current fit</span><span class="three">Three-current fit</span></div><div class="graphs"><div><h3>D(c) in 10⁻¹¹ m²/s</h3>'+figure(m,ar,br,"D")+'</div><div><h3>t₊(c)</h3>'+figure(m,ar,br,"t")+'</div></div>';
-return h+wrap('<thead><tr><th>Protocol</th><th>Dimensionless currents ι</th><th>Observed c interval</th><th>D error (%)</th><th>t₊ RMSE</th><th>Final fit time¹</th><th>Checkpoint</th></tr></thead><tbody>'+[[a,ar],[b,br]].map(([r,v])=>'<tr><td>'+r.count+(r.count===1?" current":" currents")+'</td><td>'+m.iota.slice(0,r.count).map(q=>num(q,4)).join(", ")+'</td><td>'+num(v[3],4)+' – '+num(v[4],4)+'</td><td>'+num(v[1],3)+'</td><td>'+num(v[2],5)+'</td><td>'+ms(r.individual_times?.[r.observations.indexOf(v)]??(r.n===1?r.meta.test_s:null))+'</td><td>'+esc(r.meta.gate_status||"—")+'</td></tr>').join("")+"</tbody>") + '<p class="fineprint">¹ Shown when the method recorded a separate fit time for this material. The Compute cost view gives throughput for batched runs.</p>';}
+paths.forEach((p,i)=>{if(p.length)s+='<polyline fill="none" stroke="'+["#334646","#006b63","#a74328"][i]+'" stroke-width="'+[3,2.5,2.5][i]+'" '+(i===0?'stroke-dasharray="6 4"':'')+' points="'+p.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(" ")+'"/>';});return s+'<text x="282" y="245" text-anchor="middle" font-size="13">Dimensionless concentration c</text></svg>';}
+function showCases(){
+    const slug=byId("method").value, id=+byId("mat").value, m=materialMap[id];
+    const pair=[1,3].map(n=>{const r=run(slug,n);return [r,r?.observations.find(v=>v[0]===id)];});
+    const available=pair.filter(([,v])=>v);
+    if(!available.length)return "";
+    const [one,three]=pair.map(([,v])=>v);
+    let h=title('Material '+String(id).padStart(6,"0"))+'<p class="sub">'+esc(available[0][0].name)+' · '+(dom()==="clean"?"Clean":"Gaussian-noisy")+' concentration profiles</p>';
+    if(!one&&pair[0][0]?.observation_grid==="20x13"&&dom()==="gaussian_noisy")
+        h+='<p>The one-current observation contains only the initial frame. This material has a three-current PINN fit.</p>';
+    h+='<div class="legend"><span class="truth">Simulation truth</span>'+(one?'<span class="one">One-current fit</span>':'')+
+        (three?'<span class="three">Three-current fit</span>':'')+'</div><div class="graphs"><div><h3>D(c) in 10⁻¹¹ m²/s</h3>'+
+        figure(m,one,three,"D")+'</div><div><h3>t₊(c)</h3>'+figure(m,one,three,"t")+'</div></div>';
+    const body=available.map(([r,v])=>'<tr><td>'+r.count+(r.count===1?" current":" currents")+'</td><td>'+
+        m.iota.slice(0,r.count).map(q=>num(q,4)).join(", ")+'</td><td>'+num(v[3],4)+' – '+num(v[4],4)+'</td><td>'+
+        num(v[1],3)+'</td><td>'+num(v[2],5)+'</td><td>'+ms(r.individual_times?.[r.observations.indexOf(v)]??(r.n===1?r.meta.test_s:null))+
+        '</td><td>'+esc(r.meta.gate_status||"—")+'</td></tr>').join("");
+    return h+wrap('<thead><tr><th>Protocol</th><th>Dimensionless currents ι</th><th>Observed c interval</th><th>D error (%)</th>'+
+        '<th>t₊ RMSE</th><th>Final fit time¹</th><th>Checkpoint</th></tr></thead><tbody>'+body+'</tbody>')+
+        '<p class="fineprint">¹ Shown when the method recorded a separate fit time for this material. The Compute cost view gives throughput for batched runs.</p>';
+}
 function showSeeds(){let h=title("Sensitivity to the training seed")+'<p class="sub">All 389 held-out materials, with identical current selections. The entries are per-seed median property errors. Numerical and PINN warm starts use seed 0 throughout the main comparison.</p>';
 return h+wrap('<thead><tr><th>Method</th><th>Currents</th><th colspan="3">Median D error (%)</th><th colspan="3">Median t₊ RMSE</th></tr><tr><th></th><th></th>'+[0,1,2,0,1,2].map(s=>'<th>Seed '+s+'</th>').join("")+'</tr></thead><tbody>'+["mlp","mlp_ttt","fno","fno_ttt",...fineNetworkSlugs].flatMap(s=>[1,3].map(c=>{let reps=DB.seeds[dom()+"__"+c+"__"+s]||[];return '<tr><td>'+names[s]+'</td><td>'+c+'</td>'+["d","t"].map(k=>[0,1,2].map(i=>'<td>'+num(reps[i]?.[k],k==="d"?2:4)+'</td>').join("")).join("")+'</tr>';})).join("")+"</tbody>");}
 function architectureList(items, ordered = false) {
@@ -233,7 +252,12 @@ h+='<h3>Method settings</h3><p>The original FNO and MLP use up to 13 real frames
 h+='<p>The binned PINN comparison uses a fixed budget across domains and current counts, with stage-specific schedules below. In the standard and staged PINN names, “c and v” means the network represents both fields; its observation loss uses c. The data-first, fine-grid and correction families also fit velocity reconstructed from c. No independent velocity measurements enter the benchmark. The fine-input variant uses up to 104 frames and 40 spatial bins. The numerical and PINN pilots take the first sorted IDs in the held-out split. The separate native CNN-initialized PINN uses all valid times from material 000002 and its original staged training schedule. Its checkpoint gate requires worst-current concentration RMSE ≤ 0.003, inventory drift ≤ 0.00075, mass and solvent residual RMS ≤ 0.03, and constitutive residual RMS ≤ 0.06. These gates use observations and physics independently of the true property coefficients.</p><h3>Run details for the selected domain</h3>';
 if(DB.residuals){const d=DB.residuals[dom()+"__1__fno"];h=h.replace('<h3>Run details for the selected domain</h3>','<h3>What TTT optimized</h3><p>For the one-current FNO, the median scaled concentration-conservation loss fell from '+num(d.before,4)+' to '+num(d.after,4)+'. The loss fell on '+d.n_lower+' of '+d.n+' test materials. The property errors above evaluate a different quantity. Spatial binning and the time between retained profiles both affect the discretized residual.</p><h3>Run details for the selected domain</h3>');}
 for(const s of order){let a=run(s,1),b=run(s,3);if(!a||!b)continue;h+='<details><summary>'+esc(a.name)+'</summary>';for(const r of [a,b]){let m=r.meta;h+='<p><b>'+r.count+(r.count===1?" current":" currents")+'</b> · '+r.n+' test material'+(r.n===1?"":"s")+' · '+esc(m.device)+'<br>'+esc(m.description)+'</p><p class="fineprint">Final-stage test time '+ms(m.test_s)+'. '+(m.ttt_lr?"TTT learning rate "+m.ttt_lr+". ":"")+(m.median_evals?"Median objective evaluations "+m.median_evals+". ":"")+(m.gate_status?"Checkpoint "+esc(m.gate_status)+" ("+esc(m.checkpoint)+"). ":"")+(m.timing?esc(m.timing):"")+(m.statuses?" Solver stop counts · "+Object.entries(m.statuses).map(([s,n])=>esc(s)+" ("+n+")").join(", ")+". ":"")+(m.median_c_rmse?" Median concentration RMSE "+num(m.median_c_rmse,6)+".":"")+'</p>';}h+='</details>';}return h;}
-function refreshMaterials(){let select=byId("mat"),prev=select.value,a=run(byId("method").value,1);select.innerHTML=(a?.observations||[]).map(v=>'<option value="'+v[0]+'">'+String(v[0]).padStart(6,"0")+'</option>').join("");if(Array.from(select.options).some(o=>o.value===prev))select.value=prev;}
+function refreshMaterials(){
+    const select=byId("mat"),prev=select.value,slug=byId("method").value;
+    const ids=new Set([1,3].flatMap(n=>(run(slug,n)?.observations||[]).map(v=>v[0])));
+    select.innerHTML=[...ids].sort((a,b)=>a-b).map(id=>'<option value="'+id+'">'+String(id).padStart(6,"0")+'</option>').join("");
+    if(Array.from(select.options).some(o=>o.value===prev))select.value=prev;
+}
 function render(){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));byId("domain").parentElement.hidden=["noise","architecture"].includes(tab);byId("famLabel").hidden=!["cost","accuracy","noise","trade"].includes(tab);byId("coLabel").hidden=!["accuracy","noise","trade"].includes(tab);byId("metLabel").hidden=byId("idLabel").hidden=tab!=="cases";byId("propertyLabel").hidden=tab!=="trade";byId("gradCountLabel").hidden=byId("gradStartLabel").hidden=tab!=="derivatives";
     byId("fineCountLabel").hidden=tab!=="fine-grid";
     const earlier=["accuracy","seeds","grids","fine-grid"].includes(tab)?"":'<p class="summary"><b>Original PINN schedules.</b> The PINN results or optimizer schedules in this view come from the earlier variable-budget runs. The <a href="#accuracy">Accuracy tab</a> shows the 1,000-update runs, their timings and stage allocations.</p>';

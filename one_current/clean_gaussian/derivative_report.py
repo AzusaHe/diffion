@@ -18,18 +18,20 @@ def values(bundle, key, count):
     return arr.tolist()
 
 
-def build_comparison(root, materials, runs, errors, label, preview=False):
+def build_comparison(root, materials, runs, errors, label, preview=False, *,
+                     domains=("clean", "gaussian_noisy"), cohort_ids=None):
     """Use the primary benchmark's scoring and verify cohort and interval pairing."""
     result_dir = root / "derivative_results"
     if not result_dir.exists():
         return None
     materials_by_id = {m["id"]: m for m in materials}
-    expected_ids = [m["id"] for m in materials[:8]]
+    original_ids = [m["id"] for m in materials[:8]]
     rows = []
     summary = []
-    for domain in ("clean", "gaussian_noisy"):
+    for domain in domains:
         for count in (1, 3):
             for slug in PAIRED:
+                expected_ids = cohort_ids.get((count, slug), original_ids) if cohort_ids else original_ids
                 stem = f"{domain}__{count}__{slug}"
                 fit = result_dir / stem
                 ref = root / "derivative_controls" / stem
@@ -85,8 +87,11 @@ def build_comparison(root, materials, runs, errors, label, preview=False):
                 theta_initial = np.full((n, 8), 0.5)
                 if start == "fno_ttt":
                     warm = runs[f"{domain}__{count}__fno_ttt"]
-                    warm_time = warm["per_s"]
-                    warm_rows = np.asarray(warm["observations"][:n])
+                    warm_rows = np.asarray([r for r in warm["observations"] if r[0] in expected_ids])
+                    if warm.get("timing_by_id"):
+                        warm_time = float(np.mean([warm["timing_by_id"][i] for i in expected_ids]))
+                    else:
+                        warm_time = warm["per_s"]
                     np.testing.assert_array_equal(warm_rows[:, 0], ids)
                     theta_initial = np.clip(warm_rows[:, 5:], 1e-5, 1 - 1e-5)
                 d_initial, t_initial = errors(theta_initial, truth, low, high)
@@ -111,12 +116,12 @@ def build_comparison(root, materials, runs, errors, label, preview=False):
     physics = json.loads(physics_file.read_text())["rows"] if physics_file.exists() else []
     if not preview:
         assert len(rows) == 4 * len(PAIRED)
-        assert len(physics) == 8 * len(expected_ids)
+        assert len(physics) == 8 * len(original_ids)
         for domain in ("clean", "gaussian_noisy"):
             for count in (1, 3):
                 for weight in (0, 1):
                     selected = [r for r in physics if (r["domain"], r["currents"], r["derivative_weight"]) == (domain, count, weight)]
-                    assert sorted(r["material_id"] for r in selected) == expected_ids
+                    assert sorted(r["material_id"] for r in selected) == original_ids
                     assert all(np.isfinite(r[k]) and r[k] >= 0 for r in selected for k in ("fitted", "truth"))
         with (root / "derivative_accuracy_cost.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(summary[0]))

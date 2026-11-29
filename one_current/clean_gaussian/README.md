@@ -1,6 +1,6 @@
 # Clean and Gaussian-noisy transport benchmark
 
-Open **Accuracy** in `Clean_Gaussian_Benchmark.html` for the selected domain's results. **Grid resolution** compares the five supervised grids, and the fine-grid derivative-free tab compares solver starts, timings and function calls. `all_accuracy_cost.csv` contains the displayed accuracy comparisons. `corrected_supervised_accuracy_cost.csv` contains every corrected supervised fit. The primary FNO and MLP comparisons use seed 0, and the grid comparison includes seeds 0, 1 and 2.
+Open `Clean_Gaussian_Benchmark.html#overview` for a side-by-side comparison of clean and corrected-noisy results at one and three currents. **Test-time training** compares each network before and after adaptation. **Derivative inputs** compares matched checkpoints with or without observation derivatives. **PINN refinement** compares starting points and the effect of anchoring. **All accuracy** includes the other methods, **Derivative-free solvers** shows solver starts, timings and function calls, and **Grid resolution** covers all five supervised grids. `all_accuracy_cost.csv` contains the displayed accuracy comparisons. `corrected_supervised_accuracy_cost.csv` contains every corrected supervised fit. Primary comparisons use seed 0. The grid and derivative-input comparisons include seeds 0, 1 and 2.
 
 Place `latest_synthetic_ml` alongside the `diffion-ms` checkout under `Project`. The corrected Gaussian supervised models and the 290 × 151 derivative-free runs from the center and corrected 290-grid FNO starts use `latest_synthetic_ml/data/Corrected_noisy_data`. Each grid has its own supplied noise realization, timestamps and validity mask. The clean fits use `latest_synthetic_ml/data/clean`. Earlier Gaussian TTT, PINN, standalone native-CNN and other solver conditions used `latest_synthetic_ml/data/gaussian_noisy`.
 
@@ -35,7 +35,7 @@ Use the CPU environment with NumPy 2.3.3, SciPy 1.16.2, Numba 0.62.1, cma 4.6.0,
 
 ## 290-grid inverse models and PINNs
 
-The first publication covers 118 conditions, including 6 TTT comparisons, 24 derivative-input checkpoints and 88 PINN conditions. All 38,070 material-level scores can be downloaded from the HTML. These PINN conditions include unanchored corrected-noise FNO + TTT starts and matched center, plain FNO and derivative-input FNO comparisons. The campaign protocol also specifies the follow-up FNO + TTT anchor comparisons and matching clean controls.
+The initial publication at commit `5f8fc2e` included 6 TTT comparisons, 24 derivative-input checkpoints and 88 PINN conditions (38,070 material-level scores). The expanded campaign adds 24 FNO + TTT anchored and matched-control conditions, for 142 conditions in total. The HTML's 290-grid download covers every published condition in that file.
 
 The **290-grid PINN and inverse models** tab covers the new experiments on the same 290 × 151 observations. Completed conditions also appear in **Accuracy**. The inverse models use 1,402 training, 156 validation and 389 held-out materials. The PINNs use the original first 300 held-out materials. A one-current experiment uses the first current of the corresponding three-current selection. Each property score uses 301 points on that material's measured concentration interval clipped to [0, 2].
 
@@ -62,6 +62,28 @@ Goel et al., *PDEInvBench* (TMLR, 2026, equations 5–6 and section 5.2), regula
 Use `python -m one_current.clean_gaussian.pinn290_refinement --help` to select the domain, starts, anchor and correction weights. The scored PINN outputs are in `pinn290_refinement_results`, and resumable per-material field weights are in the local cache. `python one_current/clean_gaussian/report.py --corrected-noisy-only` refreshes the report and the summary and material CSV files from completed conditions.
 
 ## Reproduce the original clean and historical experiments
+
+### Corrected reruns of the downsampled PINNs
+
+The corrected Gaussian entries for the earlier PINNs use the measured cells, timestamps and masks from the supplied grids. The coarse input is 20 × 13. The fine variant uses the supplied 40 × 26 grid, while its clean counterpart used 40 × 104. The three historical eight-material width and budget comparisons at 290 × 151 also use their corresponding supplied observations. Property scores use each material’s own observed interval for the current selection.
+
+The eight candidate test IDs are 2, 3, 11, 21, 22, 32, 37 and 45. At one current on 20 × 13, materials 37 and 45 have only the initial observation, leaving six eligible PINN fits. All eight are eligible at three currents and on the two finer grids. Every learned start uses the corrected 20 × 13 seed-0 FNO. On the finer grids, the one-current fits for 37 and 45 start from the frozen FNO prediction. The other six have 150 TTT updates. A single initial frame supplies measured concentration and no reconstructed velocity target.
+
+The equal-budget comparisons charge TTT and PINN together to the same 1,000 updates per material. The older variable-budget comparisons retain their original Adam and L-BFGS schedules. Where a value-only pilot and the derivative-study control have identical configurations, both entries refer to the same corrected fit. The 290-grid pilots use 400 or 500 PINN updates plus any TTT. The 500-update wider center pilot reuses the first eight saved corrected 300-material fits after verifying their material IDs, observations, settings and checkpoint outputs.
+
+From the repository root, run the following in the PyTorch benchmark environment. Set `$solverPython` to a Python executable with NumPy and Numba installed for the forward-solver fields.
+
+```powershell
+$bench = "one_current/clean_gaussian"
+python "$bench/corrected_pinn_starts.py" --solver-python $solverPython
+python "$bench/corrected_binned_equal.py"
+python "$bench/corrected_variable_pinn.py"
+python "$bench/corrected_variable_pinn.py" --fixed-fields
+python -m one_current.clean_gaussian.corrected_pilot290
+python "$bench/report.py" --corrected-noisy-only
+```
+
+The scored archives and source hashes are in `corrected_binned_pinn_results`. **All accuracy** and `all_accuracy_cost.csv` contain the equal-budget PINNs and 290-grid pilots. `corrected_binned_pinn_materials.csv` gives individual equal-budget allocations and errors. **Derivative loss** and `derivative_accuracy_cost.csv` compare the variable-budget controls to their slope-loss fits. **Compute cost** identifies the original-schedule pilots separately.
 
 Earlier standalone PINN and TTT exports retain their original observation provenance. Use `all_accuracy_cost.csv` and the HTML's domain selector for the clean and corrected-Gaussian comparison.
 

@@ -1,0 +1,286 @@
+{
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    20,
+    13
+  ],
+  "source_folder": "Corrected_noisy_data/20_13_noised",
+  "input_sha256": "6a1e256e349dba5f8bc86fddddfcabd5cef21f4edf2274dab0f079bf6b16e2d3",
+  "source_sha256": "666bcff6a8ca872bb8f498942fc151cc93504beeafca8ddf14d39f75911235d7",
+  "candidate_material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "ineligible": [
+    {
+      "id": 37,
+      "current_indices": [
+        7
+      ],
+      "valid_frames": [
+        1
+      ],
+      "reason": "Only the initial frame is observed for every selected current."
+    },
+    {
+      "id": 45,
+      "current_indices": [
+        7
+      ],
+      "valid_frames": [
+        1
+      ],
+      "reason": "Only the initial frame is observed for every selected current."
+    }
+  ],
+  "observed_frames": [
+    [
+      6
+    ],
+    [
+      9
+    ],
+    [
+      7
+    ],
+    [
+      9
+    ],
+    [
+      11
+    ],
+    [
+      10
+    ]
+  ],
+  "source_domain": "gaussian_noisy",
+  "singleton_policy": "Retain measured concentration and spatial concentration slopes. Velocity and positive-time collocation require an observed interval.",
+  "method": "pinn_data_first_fno_ttt",
+  "interior_points_per_current": 2048,
+  "boundary_times_per_current": 256,
+  "metric": "pde + vol + bc",
+  "rows": [
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 0,
+      "material_id": 2,
+      "fitted_components": {
+        "pde": 4.152466297149658,
+        "vol": 4.606217384338379,
+        "bc": 0.04029804840683937
+      },
+      "fitted": 8.798981729894876,
+      "truth_components": {
+        "pde": 4.658535957336426,
+        "vol": 5.087140083312988,
+        "bc": 0.06791368126869202
+      },
+      "truth": 9.813589721918106
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 0,
+      "material_id": 3,
+      "fitted_components": {
+        "pde": 3.0676636695861816,
+        "vol": 6.324252128601074,
+        "bc": 0.03819454833865166
+      },
+      "fitted": 9.430110346525908,
+      "truth_components": {
+        "pde": 3.7398252487182617,
+        "vol": 7.015297889709473,
+        "bc": 0.06268101185560226
+      },
+      "truth": 10.817804150283337
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 0,
+      "material_id": 11,
+      "fitted_components": {
+        "pde": 8.813505172729492,
+        "vol": 0.8588988184928894,
+        "bc": 0.04109378531575203
+      },
+      "fitted": 9.713497776538134,
+      "truth_components": {
+        "pde": 10.73193359375,
+        "vol": 1.425561785697937,
+        "bc": 0.098987877368927
+      },
+      "truth": 12.256483256816864
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 0,
+      "material_id": 21,
+      "fitted_components": {
+        "pde": 11.78052043914795,
+        "vol": 85.79845428466797,
+        "bc": 0.02723793499171734
+      },
+      "fitted": 97.60621265880764,
+      "truth_components": {
+        "pde": 11.81915283203125,
+        "vol": 212.6237335205078,
+        "bc": 0.07262192666530609
+      },
+      "truth": 224.51550827920437
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 0,
+      "material_id": 22,
+      "fitted_components": {
+        "pde": 12.671769142150879,
+        "vol": 1.2030785083770752,
+        "bc": 0.05659862980246544
+      },
+      "fitted": 13.93144628033042,
+      "truth_components": {
+        "pde": 12.636198997497559,
+        "vol": 1.202846646308899,
+        "bc": 0.08685305714607239
+      },
+      "truth": 13.92589870095253
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 0,
+      "material_id": 32,
+      "fitted_components": {
+        "pde": 6.143568992614746,
+        "vol": 2.935756206512451,
+        "bc": 0.08143598586320877
+      },
+      "fitted": 9.160761184990406,
+      "truth_components": {
+        "pde": 6.429867267608643,
+        "vol": 3.0591909885406494,
+        "bc": 0.12125302106142044
+      },
+      "truth": 9.610311277210712
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 1,
+      "material_id": 2,
+      "fitted_components": {
+        "pde": 4.122303485870361,
+        "vol": 4.593873500823975,
+        "bc": 0.040230002254247665
+      },
+      "fitted": 8.756406988948584,
+      "truth_components": {
+        "pde": 4.598260879516602,
+        "vol": 5.03799295425415,
+        "bc": 0.06811678409576416
+      },
+      "truth": 9.704370617866516
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 1,
+      "material_id": 3,
+      "fitted_components": {
+        "pde": 3.20249342918396,
+        "vol": 6.67309045791626,
+        "bc": 0.03868522495031357
+      },
+      "fitted": 9.914269112050533,
+      "truth_components": {
+        "pde": 4.020742416381836,
+        "vol": 7.574618816375732,
+        "bc": 0.06328679621219635
+      },
+      "truth": 11.658648028969765
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 1,
+      "material_id": 11,
+      "fitted_components": {
+        "pde": 9.334716796875,
+        "vol": 0.8953255414962769,
+        "bc": 0.04093023017048836
+      },
+      "fitted": 10.270972568541765,
+      "truth_components": {
+        "pde": 11.049116134643555,
+        "vol": 1.4065698385238647,
+        "bc": 0.0964432805776596
+      },
+      "truth": 12.552129253745079
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 1,
+      "material_id": 21,
+      "fitted_components": {
+        "pde": 11.879973411560059,
+        "vol": 89.29985046386719,
+        "bc": 0.029744748026132584
+      },
+      "fitted": 101.20956862345338,
+      "truth_components": {
+        "pde": 11.738530158996582,
+        "vol": 231.28561401367188,
+        "bc": 0.08800629526376724
+      },
+      "truth": 243.11215046793222
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 1,
+      "material_id": 22,
+      "fitted_components": {
+        "pde": 12.567206382751465,
+        "vol": 1.1440750360488892,
+        "bc": 0.051516447216272354
+      },
+      "fitted": 13.762797866016626,
+      "truth_components": {
+        "pde": 12.4791898727417,
+        "vol": 1.1253269910812378,
+        "bc": 0.07985837757587433
+      },
+      "truth": 13.684375241398811
+    },
+    {
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "derivative_weight": 1,
+      "material_id": 32,
+      "fitted_components": {
+        "pde": 5.936357498168945,
+        "vol": 2.891291379928589,
+        "bc": 0.08059992641210556
+      },
+      "fitted": 8.90824880450964,
+      "truth_components": {
+        "pde": 6.113752841949463,
+        "vol": 2.9462339878082275,
+        "bc": 0.11727878451347351
+      },
+      "truth": 9.177265614271164
+    }
+  ]
+}

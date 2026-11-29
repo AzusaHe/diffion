@@ -1,0 +1,102 @@
+{
+  "train_s": 0.0,
+  "test_s": 1.6418491000076756,
+  "n_train": 0,
+  "device": "cuda",
+  "test_batch": 8,
+  "description": "Independent per-material c PINN; 32-unit, 3-hidden-layer fields, 2-point cell quadrature. Up to 13 valid frames and 20 bins. Budgeted rerun: {\"steps\": 500, \"lbfgs_iters\": 16, \"fit_steps\": 350, \"warmup_steps\": 100, \"lr\": 0.0001, \"phi_lr_mult\": 10.0, \"w\": {\"vol\": 100.0, \"bc\": 100.0, \"pde\": 100.0}}.",
+  "shared_field_fit_s": 0.0,
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    20,
+    13
+  ],
+  "source_folder": "Corrected_noisy_data/20_13_noised",
+  "input_sha256": "6a1e256e349dba5f8bc86fddddfcabd5cef21f4edf2274dab0f079bf6b16e2d3",
+  "source_sha256": "666bcff6a8ca872bb8f498942fc151cc93504beeafca8ddf14d39f75911235d7",
+  "candidate_material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "ineligible": [
+    {
+      "id": 37,
+      "current_indices": [
+        7
+      ],
+      "valid_frames": [
+        1
+      ],
+      "reason": "Only the initial frame is observed for every selected current."
+    },
+    {
+      "id": 45,
+      "current_indices": [
+        7
+      ],
+      "valid_frames": [
+        1
+      ],
+      "reason": "Only the initial frame is observed for every selected current."
+    }
+  ],
+  "observed_frames": [
+    [
+      6
+    ],
+    [
+      9
+    ],
+    [
+      7
+    ],
+    [
+      9
+    ],
+    [
+      11
+    ],
+    [
+      10
+    ]
+  ],
+  "source_domain": "gaussian_noisy",
+  "singleton_policy": "Retain measured concentration and spatial concentration slopes. Velocity and positive-time collocation require an observed interval.",
+  "n_test": 6,
+  "material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32
+  ],
+  "current_indices": [
+    [
+      3
+    ],
+    [
+      2
+    ],
+    [
+      7
+    ],
+    [
+      0
+    ],
+    [
+      4
+    ],
+    [
+      2
+    ]
+  ],
+  "observation_grid": "20x13",
+  "initialization_grid": ""
+}

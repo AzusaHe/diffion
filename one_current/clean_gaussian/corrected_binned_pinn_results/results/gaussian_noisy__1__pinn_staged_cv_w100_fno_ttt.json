@@ -1,0 +1,141 @@
+{
+  "train_s": 0.0,
+  "test_s": 9.014401199994609,
+  "n_train": 0,
+  "device": "cuda",
+  "test_batch": 8,
+  "description": "Independent per-material cv PINN; 32-unit, 3-hidden-layer fields, 2-point cell quadrature. Up to 13 valid frames and 20 bins. Budgeted rerun: {\"steps\": 500, \"lbfgs_iters\": 16, \"fit_steps\": 350, \"warmup_steps\": 100, \"lr\": 0.0001, \"phi_lr_mult\": 10.0, \"w\": {\"vol\": 100.0, \"bc\": 100.0, \"pde\": 100.0}}.",
+  "shared_field_fit_s": 0.0,
+  "warm_start": "fno_ttt",
+  "spatial_derivative_weight": 0.0,
+  "weights": {
+    "data": 1.0,
+    "vdata": 1.0,
+    "pde": 100.0,
+    "vol": 100.0,
+    "bc": 100.0,
+    "prior": 0.0
+  },
+  "schedule": {
+    "fit_steps": 350,
+    "fit_lr": 0.001,
+    "fit_lbfgs_iters": 0,
+    "fit_v": false,
+    "freeze": [],
+    "residual": "strong",
+    "hard_bc": false,
+    "warmup_steps": 100,
+    "joint_steps": 500,
+    "lr": 0.0001,
+    "phi_lr_mult": 10.0,
+    "lbfgs_iters": 16,
+    "lbfgs_memory": 20,
+    "spatial_derivative_weight": 0.0
+  },
+  "c_derivative_target": "adjacent differences of observed concentration bin means",
+  "v_derivative_target": "adjacent differences of velocity reconstructed from observed concentration",
+  "current_indices": [
+    [
+      3
+    ],
+    [
+      2
+    ],
+    [
+      7
+    ],
+    [
+      0
+    ],
+    [
+      4
+    ],
+    [
+      2
+    ]
+  ],
+  "material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32
+  ],
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    20,
+    13
+  ],
+  "source_folder": "Corrected_noisy_data/20_13_noised",
+  "input_sha256": "6a1e256e349dba5f8bc86fddddfcabd5cef21f4edf2274dab0f079bf6b16e2d3",
+  "source_sha256": "666bcff6a8ca872bb8f498942fc151cc93504beeafca8ddf14d39f75911235d7",
+  "candidate_material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "ineligible": [
+    {
+      "id": 37,
+      "current_indices": [
+        7
+      ],
+      "valid_frames": [
+        1
+      ],
+      "reason": "Only the initial frame is observed for every selected current."
+    },
+    {
+      "id": 45,
+      "current_indices": [
+        7
+      ],
+      "valid_frames": [
+        1
+      ],
+      "reason": "Only the initial frame is observed for every selected current."
+    }
+  ],
+  "observed_frames": [
+    [
+      6
+    ],
+    [
+      9
+    ],
+    [
+      7
+    ],
+    [
+      9
+    ],
+    [
+      11
+    ],
+    [
+      10
+    ]
+  ],
+  "source_domain": "gaussian_noisy",
+  "singleton_policy": "Retain measured concentration and spatial concentration slopes. Velocity and positive-time collocation require an observed interval.",
+  "initializer_sha256": "e34e4697ec6fb7286b2381c3e79cb727fb9c45e42da9139c0d22c9bc619ddd35",
+  "ttt_updates_per_material": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+  ],
+  "n_test": 6,
+  "observation_grid": "20x13",
+  "initialization_grid": "20x13",
+  "shared_control": "corrected_binned_pinn_results/derivative_controls/gaussian_noisy__1__pinn_staged_cv_w100_fno_ttt"
+}

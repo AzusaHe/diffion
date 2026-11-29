@@ -100,11 +100,17 @@ def build_fine_cv(root, materials, runs, errors, equal, preview=False, *, result
                 saved_bases[base_key] = state
         scored_lo, scored_hi = np.maximum(arrays["lo"], 0), np.minimum(arrays["hi"], 2)
         init_s = prior["per_s"] if prior else 0.
+        init_times = prior.get("initialization_seconds", [init_s]*n) if prior else [0.]*n
+        init_updates = prior.get("ttt_updates_by_id", [150]*n) if prior else [0]*n
+        if len(init_times)!=n or len(init_updates)!=n:
+            raise ValueError(f"Initializer cohort differs at {stem}")
+        ttt_lo, ttt_hi = min(init_updates), max(init_updates)
+        ttt_range = ttt_lo if ttt_lo==ttt_hi else f"{ttt_lo}–{ttt_hi}"
         config = dict(domain=domain, currents=count, method=method, start=start)
         result = config | dict(n_test=n, stage1_updates=first, stage2_updates=second, new_PINN_updates=final,
                                field_prefit_updates=stages.get("field_prefit",0), joint_updates=stages["joint"],
                                correction_updates=stages.get("correction",0), correction_setup_mean_s=np.mean(arrays["correction_setup_s"]),
-                               archived_TTT_updates=150 if prior else 0, median_observed_c_span=np.median(scored_hi - scored_lo),
+                               archived_TTT_updates=ttt_range, median_observed_c_span=np.median(scored_hi - scored_lo),
                                archived_start_mean_s=init_s, stage1_mean_s=np.mean(arrays["stage1_s"]),
                                stage2_mean_s=np.mean(arrays["stage2_s"]), PINN_mean_s=np.mean(arrays["elapsed_s"]),
                                pipeline_mean_s=init_s + np.mean(arrays["elapsed_s"]))
@@ -123,15 +129,15 @@ def build_fine_cv(root, materials, runs, errors, equal, preview=False, *, result
                           valid_frames_per_current=" ".join(map(str, arrays["valid_frames"][i])),
                           c_min=arrays["lo"][i], c_max=arrays["hi"][i], score_min=scored_lo[i], score_max=scored_hi[i],
                           stage1_s=arrays["stage1_s"][i], stage2_s=arrays["stage2_s"][i], correction_setup_s=arrays["correction_setup_s"][i], PINN_s=arrays["elapsed_s"][i],
-                          archived_start_mean_s=init_s, pipeline_s=init_s+arrays["elapsed_s"][i],
-                          archived_TTT_updates=150 if prior else 0, stage1_updates=first, stage2_updates=second, new_PINN_updates=final)
+                          archived_start_mean_s=init_times[i], pipeline_s=init_times[i]+arrays["elapsed_s"][i],
+                          archived_TTT_updates=init_updates[i], stage1_updates=first, stage2_updates=second, new_PINN_updates=final)
             detail.update({k: v[i] for k, v in scores.items()})
             material_rows.append(config | detail)
             items.append(detail)
         cases[stem.name] = items
         shared = np.isin(ids, equal["shared_ids"])
         writer.writerow(dict(domain=domain, currents=count, method=f"grid290_cv_{method}_{start}", family="PINN refinement",
-            budget=final+result["archived_TTT_updates"], ttt_updates=result["archived_TTT_updates"],
+            budget=(final+ttt_lo if ttt_lo==ttt_hi else f"{final+ttt_lo}–{final+ttt_hi}"), ttt_updates=ttt_range,
             field_prefit_updates=result["field_prefit_updates"], joint_updates=result["joint_updates"], correction_updates=result["correction_updates"],
             arm="values", n_test=n, D_median_pct=result[f"median_D_pct_{final}"],
             t_median_rmse=result[f"median_t_rmse_{final}"], median_observed_c_span=result["median_observed_c_span"],

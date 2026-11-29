@@ -1,10 +1,16 @@
 const cvMethod = {standard:"Standard joint", correction_w1:"Data-first + correction · w = 1", correction_w100:"Data-first + correction · w = 100"};
-const cvStart = {center:"Center", fno_ttt:"FNO + TTT"};
+const cvStart = {center:"Center", fno_ttt:"FNO + TTT (20 × 13)"};
 const cvKey = r=>r.domain+"__"+r.currents+"__"+r.method+"_"+r.start;
 const cvRows = ()=>DB.fine_cv.rows.filter(r=>r.domain===dom());
 const cvCases = r=>DB.fine_cv.cases[cvKey(r)];
 const cvProps = [["D_pct","D error (%)",3],["t_rmse","t₊ RMSE",5],["c_rmse","c RMSE",6],["v_rmse","v RMSE",6]];
 let cvCurrent=1, cvMaterial=0, cvMetric="D_pct";
+
+function cvWarmDescription(){
+    return dom()==="gaussian_noisy"
+        ?"The warm start uses the corrected 20 × 13 FNO. It takes 150 TTT updates when the selected currents contain an observed time interval. At one current, materials 37 and 45 use the frozen FNO prediction with zero TTT updates. All eight receive the full PINN budget."
+        :"The 20 × 13 FNO supplies the warm start after 150 TTT updates per material. These updates precede the PINN budget.";
+}
 
 function cvTable(headers, lines){
     return wrap("<thead><tr>"+headers.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+
@@ -83,14 +89,14 @@ function showFineCv(){
     return title("290 × 151 c/v PINNs · 400 updates")+
         (DB.fine_cv_width?'<p><a href="#cv-width">Compare the two field-network widths</a> on field errors, transport recovery and measured cost at the same checkpoints.</p>':'')+
         (DB.fine_cv_width?'<p><a href="#cv-width">Compare with 4,546-parameter field networks</a>. The results on this tab use the original 2,273-parameter c and v networks.</p>':"")+
-        '<p>Eight matched held-out materials, clean and Gaussian-noisy profiles, one or three currents, and two starts. Each fit uses 290 spatial averages and every valid native frame, up to 151 per current. D and t₊ are scored on 301 concentrations in that fit’s observed interval, intersected with [0, 2].</p>'+
-        '<p>Standard training updates the fields and material coefficients jointly for all 400 steps, using data weight 1 and physics weight 100. Data-first spends 189 steps fitting c and reconstructed v, then 111 joint steps with data weight 0.01 and physics weight 1. Its final 100 steps freeze the base fields and fit additive c/v corrections and material coefficients. The correction-stage data weight is 1 or 100 and its physics weight is 1. The FNO + TTT start supplies the eight material coefficients from the earlier 20 × 13 benchmark. Center initializes all eight to 0.5.</p>'+
+        '<p>This study compares two starts on eight matched held-out materials with one or three currents. Each fit uses 290 spatial cells and all valid recorded frames, up to 151 per current. D and t₊ are scored on 301 concentrations in that fit’s observed interval, intersected with [0, 2].</p>'+
+        '<p>Standard training updates the fields and material coefficients jointly for all 400 steps, using data weight 1 and physics weight 100. Data-first spends 189 steps fitting c and reconstructed v, then 111 joint steps with data weight 0.01 and physics weight 1. Its final 100 steps freeze the base fields and fit additive c/v corrections and material coefficients. The correction-stage data weight is 1 or 100 and its physics weight is 1. The 20 × 13 FNO supplies the eight initial material coefficients for the learned start. Center initializes all eight to 0.5.</p>'+
         '<details><summary>Field networks and optimizer</summary><p>Each material has separate 3 → 32 → 32 → 32 → 1 concentration and velocity networks. Adam uses single precision on one RTX 4090, with one material per batch and 64 physics residual points per current. Concentration predictions use two quadrature points per bin. Velocity predictions are evaluated at bin centers against velocity reconstructed separately from each observed profile series. The observed spatial-derivative loss weight is zero throughout.</p></details>'+
         '<div class="controls"><label>Currents per material<select id="cvCurrent">'+options([[1,"One current"],[3,"Three currents"]])+'</select></label>'+
         '<label>Plotted error<select id="cvMetric">'+options(cvProps.map(p=>[p[0],p[1]]))+'</select></label></div>'+
         '<div class="legend"><span class="one">300 updates</span><span class="three">400 updates</span></div><div class="scroll" id="cvPlot"></div>'+
         '<h3>Accuracy at initialization → 300 → 400 updates</h3><p>Each entry is a median across eight per-material errors. Concentration and reconstructed velocity RMSEs use valid observations and dimensionless fields. Initial c and v errors refer to the PINN’s initial field predictions. The starting FNO predicts transport coefficients.</p><div id="cvAccuracy"></div>'+
-        '<h3>Measured cost per material</h3><p>Each fit takes 400 new Adam updates. FNO + TTT starts additionally use 150 archived test-time updates. Total time adds the archived start cost to the two measured PINN stages. Both correction weights reuse their 300-update base and correction setup for each domain, current count, material and start. Concurrent jobs shared the RTX 4090 during part of the sweep, so measured time differences also reflect changes in GPU load.</p><div id="cvCost"></div><p class="fineprint" id="cvCostNote"></p>'+
+        '<h3>Measured cost per material</h3><p>Each fit takes 400 new Adam updates. '+cvWarmDescription()+' Total time adds the archived start cost to the two measured PINN stages. Both correction weights reuse their 300-update base and correction setup for each domain, current count, material and start. Concurrent jobs shared the RTX 4090 during part of the sweep, so measured time differences also reflect changes in GPU load.</p><div id="cvCost"></div><p class="fineprint" id="cvCostNote"></p>'+
         '<h3>Individual material</h3><div class="controls"><label>Material ID<select id="cvMaterial">'+options(DB.fine_cv.ids.map((id,i)=>[i,String(id).padStart(6,"0")]))+'</select></label></div><div id="cvCase"></div>'+
         '<div class="controls"><button class="export" onclick="cvDownload(false)">Download c/v PINN summaries (CSV)</button><button class="export" onclick="cvDownload(true)">Download c/v PINN material fits (CSV)</button></div>';
 }

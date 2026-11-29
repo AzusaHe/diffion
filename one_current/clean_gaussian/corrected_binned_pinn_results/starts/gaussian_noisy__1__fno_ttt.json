@@ -1,0 +1,39 @@
+{
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    20,
+    13
+  ],
+  "seed": 0,
+  "currents": 1,
+  "input_sha256": "6a1e256e349dba5f8bc86fddddfcabd5cef21f4edf2274dab0f079bf6b16e2d3",
+  "source_sha256": "666bcff6a8ca872bb8f498942fc151cc93504beeafca8ddf14d39f75911235d7",
+  "domain": "gaussian_noisy",
+  "n_train": 1402,
+  "n_val": 100,
+  "n_test": 8,
+  "adapted_val": 87,
+  "adapted_test": 6,
+  "weight_sha256": "fbe52aab959b4d51fd354b54152f8eb2cc26c43af33ab0c1ba8bd51da4cc5d82",
+  "source_folder": "Corrected_noisy_data/20_13_noised",
+  "train_s": 14.627954999916255,
+  "tune_s": 24.492276500095613,
+  "test_s": 3.876542180503005,
+  "per_s": 0.48456777256287564,
+  "ttt_s": 3.876405099988915,
+  "ttt_steps": 150,
+  "ttt_lr": 1e-05,
+  "validation_score_by_rate": {
+    "1e-05": 0.14064962441325207,
+    "0.0001": 0.8720247719449972,
+    "0.001": 1.2033480746538272
+  },
+  "test_batch": 6,
+  "base_test_s_per_material": 1.713506426125918e-05,
+  "device": "NVIDIA GeForce RTX 4090",
+  "predictions_sha256": "e34e4697ec6fb7286b2381c3e79cb727fb9c45e42da9139c0d22c9bc619ddd35",
+  "seedfield_sha256": "6d32c4aa639af773f65b779bcb150c95692d5035f1d71841f5da15d247077427",
+  "objective": "Finite-volume conservation residual",
+  "no_temporal_interval": "Frozen corrected FNO prediction with zero adaptation steps.",
+  "timing": "Per-material init_s includes seed-zero inference throughput and an equal share of batched TTT wall time when adapted."
+}

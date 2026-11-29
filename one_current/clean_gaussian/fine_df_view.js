@@ -59,7 +59,8 @@ function fineOverview(rows,indices){
                 return "<td>"+num(med(v=>v[0]),2)+"</td><td>"+num(med(v=>v[1]),4)+
                     "</td><td>"+num(med((_,b)=>Math.min(2,b[1])-Math.max(0,b[0])),3)+"</td><td>"+ms(r.pipeline_s_per_material)+"</td>";
             }).join("");
-            lines.push("<tr><td>"+fineStarts[start]+"</td>"+cells+"</tr>");
+            const noiseLabel=typeof retestFineRowLabel==="function"?retestFineRowLabel([one,three].filter(Boolean)):"";
+            lines.push("<tr><td>"+fineStarts[start]+noiseLabel+"</td>"+cells+"</tr>");
         }
         if(lines.length) entries.push('<tr class="group"><th colspan="9">'+fineMethods[method]+"</th></tr>"+lines.join(""));
     }
@@ -108,7 +109,7 @@ function fineDetail(){
     if(!rows.length) return "<p>No completed conditions for this selection.</p>";
     const both=(a,b,n)=>num(a,n)+" → "+num(b,n);
     const accuracy=fineTable(["Optimizer · start","D error (%)","t₊ RMSE","Concentration RMSE","Lower D error","Lower t₊ error","Lower c RMSE"],
-        rows.map(r=>[fineLabel(r),both(r.initial_D_median_pct,r.refined_D_median_pct,3),
+        rows.map(r=>[fineLabel(r)+(typeof retestFineRowLabel==="function"?retestFineRowLabel([r]):""),both(r.initial_D_median_pct,r.refined_D_median_pct,3),
             both(r.initial_t_median_rmse,r.refined_t_median_rmse,5),both(r.initial_c_median_rmse,r.refined_c_median_rmse,6),
             r.D_improved_materials+"/"+r.n_test,r.t_improved_materials+"/"+r.n_test,r.c_improved_materials+"/"+r.n_test]));
     const cost=fineTable(["Optimizer · start","Start/material","Fit/material","Total/material","Median calls","Target reached","Call limit","Time limit","Converged"],

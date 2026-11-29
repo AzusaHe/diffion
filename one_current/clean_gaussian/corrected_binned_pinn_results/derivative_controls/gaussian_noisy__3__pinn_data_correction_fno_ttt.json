@@ -1,0 +1,172 @@
+{
+  "train_s": 0.0,
+  "test_s": 26.05809499998577,
+  "n_train": 0,
+  "device": "cuda",
+  "test_batch": 8,
+  "description": "Independent per-material cv PINN; 32-unit, 3-hidden-layer fields, 2-point cell quadrature. Up to 13 valid frames and 20 bins. Budgeted rerun: {\"steps\": 500, \"lbfgs_iters\": 16, \"fit_steps\": 0, \"fit_lbfgs_iters\": 0, \"lr\": 0.001, \"phi_lr_mult\": 1.0, \"w\": {\"data\": 0.01, \"pde\": 1.0, \"vol\": 1.0, \"bc\": 1.0}}. Includes a data-first PINN followed by a frozen-field correction.",
+  "shared_field_fit_s": 12.452289799926803,
+  "warm_start": "fno_ttt",
+  "spatial_derivative_weight": 0.0,
+  "weights": {
+    "data": 0.01,
+    "vdata": 1.0,
+    "pde": 1.0,
+    "vol": 1.0,
+    "bc": 1.0,
+    "prior": 0.0
+  },
+  "schedule": {
+    "fit_steps": 0,
+    "fit_lr": 0.001,
+    "fit_lbfgs_iters": 0,
+    "fit_v": true,
+    "freeze": [
+      "c",
+      "v",
+      "ms"
+    ],
+    "residual": "strong",
+    "hard_bc": false,
+    "warmup_steps": 0,
+    "joint_steps": 500,
+    "lr": 0.001,
+    "phi_lr_mult": 1.0,
+    "lbfgs_iters": 16,
+    "lbfgs_memory": 20,
+    "spatial_derivative_weight": 0.0
+  },
+  "c_derivative_target": "adjacent differences of observed concentration bin means",
+  "v_derivative_target": "adjacent differences of velocity reconstructed from observed concentration",
+  "current_indices": [
+    [
+      3,
+      0,
+      5
+    ],
+    [
+      2,
+      1,
+      4
+    ],
+    [
+      7,
+      2,
+      4
+    ],
+    [
+      0,
+      2,
+      7
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      2,
+      5,
+      6
+    ],
+    [
+      7,
+      5,
+      6
+    ],
+    [
+      7,
+      2,
+      6
+    ]
+  ],
+  "material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "field_source": "cache/corrected_binned_pinn/variable/derivative_control_fields/gaussian_noisy__3__data__0.pt",
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    20,
+    13
+  ],
+  "source_folder": "Corrected_noisy_data/20_13_noised",
+  "input_sha256": "6a1e256e349dba5f8bc86fddddfcabd5cef21f4edf2274dab0f079bf6b16e2d3",
+  "source_sha256": "666bcff6a8ca872bb8f498942fc151cc93504beeafca8ddf14d39f75911235d7",
+  "candidate_material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "ineligible": [],
+  "observed_frames": [
+    [
+      6,
+      6,
+      6
+    ],
+    [
+      9,
+      9,
+      10
+    ],
+    [
+      7,
+      6,
+      6
+    ],
+    [
+      9,
+      10,
+      1
+    ],
+    [
+      11,
+      5,
+      3
+    ],
+    [
+      10,
+      2,
+      2
+    ],
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      1,
+      13,
+      1
+    ]
+  ],
+  "source_domain": "gaussian_noisy",
+  "singleton_policy": "Retain measured concentration and spatial concentration slopes. Velocity and positive-time collocation require an observed interval.",
+  "initializer_sha256": "cb65116f579aa1bbe48587a812e578dfbb49de86da35d8fed7ad3f3359c994c3",
+  "ttt_updates_per_material": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+  ],
+  "n_test": 8,
+  "observation_grid": "20x13",
+  "initialization_grid": "20x13"
+}

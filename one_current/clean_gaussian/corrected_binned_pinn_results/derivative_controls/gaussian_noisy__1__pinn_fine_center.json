@@ -1,0 +1,127 @@
+{
+  "train_s": 0.0,
+  "test_s": 29.41969050001353,
+  "n_train": 0,
+  "device": "cuda",
+  "test_batch": 2,
+  "description": "Independent per-material cv PINN; 32-unit, 3-hidden-layer fields, 2-point cell quadrature. Up to 26 valid frames and 40 bins. Budgeted rerun: {\"steps\": 500, \"lbfgs_iters\": 16, \"fit_steps\": 850, \"fit_lbfgs_iters\": 30, \"lr\": 0.0001, \"phi_lr_mult\": 10.0, \"w\": {\"data\": 0.01, \"pde\": 1.0, \"vol\": 1.0, \"bc\": 1.0}}.",
+  "shared_field_fit_s": 0.0,
+  "spatial_derivative_weight": 0.0,
+  "weights": {
+    "data": 0.01,
+    "vdata": 1.0,
+    "pde": 1.0,
+    "vol": 1.0,
+    "bc": 1.0,
+    "prior": 0.0
+  },
+  "schedule": {
+    "fit_steps": 850,
+    "fit_lr": 0.001,
+    "fit_lbfgs_iters": 30,
+    "fit_v": true,
+    "freeze": [],
+    "residual": "strong",
+    "hard_bc": false,
+    "warmup_steps": 0,
+    "joint_steps": 500,
+    "lr": 0.0001,
+    "phi_lr_mult": 10.0,
+    "lbfgs_iters": 16,
+    "lbfgs_memory": 20,
+    "spatial_derivative_weight": 0.0
+  },
+  "c_derivative_target": "adjacent differences of observed concentration bin means",
+  "v_derivative_target": "adjacent differences of velocity reconstructed from observed concentration",
+  "current_indices": [
+    [
+      3
+    ],
+    [
+      2
+    ],
+    [
+      7
+    ],
+    [
+      0
+    ],
+    [
+      4
+    ],
+    [
+      2
+    ],
+    [
+      7
+    ],
+    [
+      7
+    ]
+  ],
+  "material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "dataset_revision": "corrected_grid_native_v1",
+  "source_grid": [
+    40,
+    26
+  ],
+  "source_folder": "Corrected_noisy_data/40_26_noised",
+  "input_sha256": "3d9efcca1f25d33e915447af7ef2018a8947b3827d8615265750e04ef67c3b0b",
+  "source_sha256": "3f3d6f46fcbf4b253f918efd3249a51df0fea076dd73e1298d28c14da6be2e6c",
+  "candidate_material_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "ineligible": [],
+  "observed_frames": [
+    [
+      13
+    ],
+    [
+      18
+    ],
+    [
+      13
+    ],
+    [
+      19
+    ],
+    [
+      22
+    ],
+    [
+      21
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ]
+  ],
+  "source_domain": "gaussian_noisy",
+  "singleton_policy": "Retain measured concentration and spatial concentration slopes. Velocity and positive-time collocation require an observed interval.",
+  "historical_source_grid": [
+    40,
+    104
+  ],
+  "n_test": 8,
+  "observation_grid": "40x26",
+  "initialization_grid": ""
+}

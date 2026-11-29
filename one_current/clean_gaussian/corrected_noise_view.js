@@ -6,18 +6,32 @@ const revisionDownstream=["fine-grid","fine-cv","cv-width","cv-budget","cv-300",
 
 function visibleNoiseStudies(raw){
     const display={...raw},onlyClean=rows=>rows.filter(r=>r.domain==="clean");
+    const current=r=>r.domain==="clean"||r.dataset_revision===raw.corrected_noisy.revision;
     const cleanKeys=bank=>Object.fromEntries(Object.entries(bank).filter(([k])=>k.startsWith("clean__")));
     display.runs=Object.fromEntries(Object.entries(raw.runs).filter(([,r])=>r.domain==="clean"||r.meta.dataset_revision===raw.corrected_noisy.revision));
+    display.names={...raw.names};
+    for(const slug of ["mlp_ttt","fno_ttt"]){
+        const label=raw.names[slug];
+        if(label&&!label.includes("20 × 13")&&display.runs["clean__1__"+slug]){
+            display.names[slug]=label+" · 20 × 13";
+            for(const count of [1,3]){
+                const key="clean__"+count+"__"+slug;
+                if(display.runs[key])display.runs[key]={...display.runs[key],name:display.names[slug]};
+            }
+        }
+    }
     display.seeds=Object.fromEntries(Object.entries(raw.seeds).filter(([k])=>k.startsWith("clean__")||display.runs[k]));
     for(const k of ["fine_cv","fine_cv_width","fine_cv_budget","fine_cv_300","fine_cv_w001"]){
         const study=raw[k];if(!study)continue;
+        if(study.rows.some(r=>r.domain==="gaussian_noisy"&&current(r)))continue;
         display[k]={...study,rows:onlyClean(study.rows),summary_csv:revisionCleanCsv(study.summary_csv),case_csv:revisionCleanCsv(study.case_csv)};
         if(study.cases)display[k].cases=cleanKeys(study.cases);
         if(study.reference)display[k].reference=onlyClean(study.reference);
     }
     if(raw.fine_df)display.fine_df=raw.fine_df;
-    if(raw.derivatives)display.derivatives={...raw.derivatives,conditions:onlyClean(raw.derivatives.conditions),physics:onlyClean(raw.derivatives.physics||[])};
-    display.equal_budget={...raw.equal_budget,rows:onlyClean(raw.equal_budget.rows)};
+    if(raw.derivatives)display.derivatives={...raw.derivatives,conditions:raw.derivatives.conditions.filter(current),physics:(raw.derivatives.physics||[]).filter(current)};
+    display.equal_budget={...raw.equal_budget,rows:raw.equal_budget.rows.filter(current).map(r=>
+        r.domain==="clean"&&r.slug.startsWith("pinn_")?{...r,name:r.name+" · "+(r.slug.startsWith("pinn_fine_")?"40 × 104":"20 × 13")}:r)};
     if(raw.residuals)display.residuals=cleanKeys(raw.residuals);
     display.architectures=raw.architectures.map(a=>{
         const grid=raw.grid_comparison.rows.find(r=>r.domain==="gaussian_noisy" && (r.space_bins===20?r.family:
@@ -49,7 +63,9 @@ function revisionCleanLabels(){
         }
     }
     if(tab==="derivatives"){
-        for(const h of content.querySelectorAll("h4"))if(h.textContent.includes("all four observation settings"))h.textContent="Same method across clean one- and three-current observations";
+        for(const h of content.querySelectorAll("h4"))if(h.textContent.includes("all four observation settings"))h.textContent="Same method across available observations and current counts";
+        const note=content.querySelector("p.sub");
+        if(note&&revisionCorrected())note.insertAdjacentHTML("afterend",'<p>The coarse methods fit six eligible materials at one current and eight at three on the supplied 20 × 13 grid. The fine method uses 40 × 26 and has eight at both counts. Its clean counterpart used 40 × 104. Each paired control uses the same grid and materials as its derivative-loss arm.</p>');
     }
     if(tab==="cv-300"){
         const buttons=[...content.querySelectorAll("button.export")];
@@ -68,10 +84,14 @@ function activeNoiseRun(slug,count){
 
 function revisionMethodMenu(){
     const selector=byId("method"),previous=selector.value;
-    const choices=revisionCorrected()?revisionSlugs:order.filter(s=>runs["clean__1__"+s]);
+    const choices=revisionCorrected()?[...revisionSlugs,...order.filter(s=>s.startsWith("pinn_")&&runs["gaussian_noisy__1__"+s]&&runs["gaussian_noisy__3__"+s])]:order.filter(s=>runs["clean__1__"+s]);
     const code=choices.join("|");
     if(selector.dataset.choices===code)return;
-    selector.dataset.choices=code;selector.innerHTML=choices.map(s=>'<option value="'+s+'">'+esc(names[s])+'</option>').join("");
+    selector.dataset.choices=code;selector.innerHTML=choices.map(s=>{
+        const r=runs[dom()+"__1__"+s];
+        const label=revisionCorrected()&&r?.family===groupNames[2]?r.name+" · "+binnedGrid(r)+" · original schedule":names[s];
+        return '<option value="'+s+'">'+esc(label)+'</option>';
+    }).join("");
     selector.value=choices.includes(previous)?previous:choices[0];
 }
 
@@ -97,7 +117,9 @@ function revisionNotice(){
     const counts=DB.corrected_noisy.derivative_free_current_counts;
     const available=counts.length?' The 290 × 151 derivative-free solvers are available with center and corrected FNO starts for '+counts.join(' and ')+' current'+(counts.length===1&&counts[0]===1?'':'s')+'.':' The corrected derivative-free solver comparison is pending.';
     const extra=(DB.transport290?.rows||[]).filter(r=>r.domain==="gaussian_noisy");
-    const warning=available+(extra.length?' New 290-grid results are listed under <a href="#transport-290">290-grid PINN and inverse models</a>.':' Gaussian-noisy TTT and PINN refinements are pending.');
+    const binned=DB.corrected_binned_pinn;
+    const warning=available+(extra.length?' Current 290-grid results are listed under <a href="#transport-290">PINN refinement</a>.':' Gaussian-noisy TTT and PINN refinements are pending.')+
+        (binned?.equal?' The corrected 20 × 13 and 40 × 26 PINNs appear in <a href="#accuracy">All accuracy</a> and <a href="#derivatives">Derivative loss</a>.':'');
     const jump=!revisionCorrected()&&tab!=="noise"?' <button type="button" class="export" id="jumpCorrected">View corrected Gaussian accuracy</button>':'';
     byId("revisionNotice").innerHTML='<strong>Corrected Gaussian observations.</strong> '+coverage+' '+warning+jump;
     if(byId("jumpCorrected"))byId("jumpCorrected").onclick=()=>{
@@ -114,15 +136,16 @@ function revisionTable(headers,rows){
 function revisionAccuracy(){
     const selected=byId("family").value,heading=title("Observed-range accuracy · corrected Gaussian inputs");
     const refinements=DB.corrected_noisy.derivative_free_current_counts.length?fineAccuracy():"";
+    const low=binnedAccuracy(), pilots=(!selected||selected===groupNames[2])&&DB.fine_cv?.rows.some(r=>r.domain===dom())?cvAccuracy():"";
     if(selected===groupNames[1]&&refinements)return heading+refinements+'<button class="export" onclick="downloadEqualBudget()">Download all Accuracy results (CSV)</button>';
-    if(selected&&selected!==groupNames[0])return heading+(transportAccuracy()||'<p>The selected method family is awaiting evaluation on the corrected observations.</p>');
+    if(selected&&selected!==groupNames[0])return heading+((transportAccuracy()+pilots+low)||'<p>The selected method family is awaiting evaluation on the corrected observations.</p>')+'<button class="export" onclick="downloadEqualBudget()">Download all Accuracy results (CSV)</button>';
     const rows=revisionSlugs.map(s=>{
         const pair=[1,3].map(n=>run(s,n)),samples=pair.map(observations);
         return [names[s],samples[0].length,...samples.flatMap((v,i)=>{const [d,t,span]=metrics(v);return [num(d,3),num(t,5),num(span,4),ms(pair[i].per_s)];})];
     });
     return heading+'<p>Primary results use training seed 0. D is scored by relative L₂ error (%) and t₊ by dimensionless RMSE. The table shows the median across materials, with each fit scored over its own observed concentration interval. Time per material is mean batched inference time.</p>'+
         revisionTable(["Network and grid","Materials","One · D (%)","One · t₊","One · c span","One · time","Three · D (%)","Three · t₊","Three · c span","Three · time"],rows)+
-        '<p><a href="#grids">Compare resolutions and seeds</a> · <a href="#noise">Compare paired clean and corrected observations</a></p>'+(selected?'':refinements)+transportAccuracy()+
+        '<p><a href="#grids">Compare resolutions and seeds</a> · <a href="#noise">Compare paired clean and corrected observations</a></p>'+(selected?'':refinements)+transportAccuracy()+pilots+low+
         '<button class="export" onclick="downloadEqualBudget()">Download all Accuracy results (CSV)</button>';
 }
 
@@ -138,7 +161,7 @@ function revisionNoise(){
             return [fineLabel(r),r.currents,idx.length,...[0,1,2].map((m,i)=>num(median(idx.map(j=>end[j][m]-cl[j][m])),[3,5,6][i]))];
           })):"";
     if(selected===groupNames[1]&&refine)return h+refine;
-    if(selected&&selected!==groupNames[0])return h+(transportNoise()||'<p>Paired clean and corrected Gaussian results will appear here when both conditions are complete.</p>');
+    if(selected&&selected!==groupNames[0])return h+((transportNoise()+binnedNoise())||'<p>Paired clean and corrected Gaussian results will appear here when both conditions are complete.</p>');
     const rows=revisionSlugs.map(s=>{
         const pairs=[1,3].map(n=>[runs["clean__"+n+"__"+s],runs["gaussian_noisy__"+n+"__"+s]].map(observations));
         return [names[s],pairs[0][0].length,...pairs.flatMap(([cl,no])=>[1,2].map(i=>{
@@ -146,10 +169,11 @@ function revisionNoise(){
             return (v>0?"+":"")+num(v,i===1?3:5);
         }))];
     });
-    return h+revisionTable(["Network and grid","Materials","One · Δ D (pp)","One · Δ t₊ RMSE","Three · Δ D (pp)","Three · Δ t₊ RMSE"],rows)+revisionExportButton()+(selected?'':refine)+transportNoise();
+    return h+revisionTable(["Network and grid","Materials","One · Δ D (pp)","One · Δ t₊ RMSE","Three · Δ D (pp)","Three · Δ t₊ RMSE"],rows)+revisionExportButton()+(selected?'':refine)+transportNoise()+binnedNoise();
 }
 
 function revisionSolverPoints(points,idx){
+    binnedTradePoints(points,idx);
     if(byId("family").value&&byId("family").value!==groupNames[1])return;
     const indices=fineCohortIndices();
     for(const r of fineRows()){
@@ -181,10 +205,10 @@ function revisionCost(){
             fineRows().map(r=>[fineLabel(r),r.currents,ms(r.initialization_s_per_material),ms(r.fit_s_per_material),ms(r.pipeline_s_per_material),ms(r.shared_prior_training_s)]))+
             '<button class="export" onclick="downloadFineCsv()">Download derivative-free accuracy and cost (CSV)</button>':"";
     if(byId("family").value===groupNames[1]&&refinements)return h+refinements;
-    if(byId("family").value&&byId("family").value!==groupNames[0])return h+(transportCost()||'<p>Completed corrected fits for this family will appear here.</p>');
+    if(byId("family").value&&byId("family").value!==groupNames[0])return h+((transportCost()+binnedCost())||'<p>Completed corrected fits for this family will appear here.</p>');
     return h+'<p>Seed 0. Fit time includes validation and saving the epoch states. Scoring the frozen epoch states on train and test data is timed separately. Inference uses prepared inputs in batches of 128, averaged over ten full passes and divided by 389 materials.</p>'+
         revisionTable(["Network and grid","Currents","Device","Parameters","Fit time","Epoch diagnostics","Infer 389 materials","Inference per material","Selected epoch"],
-            revisionSlugs.flatMap(s=>[1,3].map(n=>{const r=run(s,n);return [names[s],n,r.meta.device,r.meta.parameters.toLocaleString("en-US"),ms(r.training),ms(r.meta.epoch_evaluation_s),ms(r.meta.test_s),ms(r.per_s),r.meta.best_epoch];})))+revisionExportButton()+(byId("family").value?'':refinements)+transportCost();
+            revisionSlugs.flatMap(s=>[1,3].map(n=>{const r=run(s,n);return [names[s],n,r.meta.device,r.meta.parameters.toLocaleString("en-US"),ms(r.training),ms(r.meta.epoch_evaluation_s),ms(r.meta.test_s),ms(r.per_s),r.meta.best_epoch];})))+revisionExportButton()+(byId("family").value?'':refinements)+transportCost()+binnedCost();
 }
 
 function revisionGrids(){
@@ -216,22 +240,38 @@ function revisionProtocol(){
         '<p>The uploaded folders contain synthetic Gaussian perturbations drawn on their supplied grids. Their recorded standard deviation scales with concentration-dependent photon noise, with a reference standard deviation of 2.2 mM at 2.97 M. The selected concentration, current values and valid timestamps are read directly. Velocity is reconstructed from that grid’s concentration series. A single valid frame supplies no temporal difference. The clean benchmark retains its original sampling protocol.</p>'+
         revisionTable(["Grid","Source folder under data/","Eligible","Train","Validation","Test","Valid frames/current"],rows)+support+
         '<p>Each test material shares the clean split ID, transport coefficients and current indices. One-current models use the first selected current. Three-current models use all three. Each property is evaluated at 301 equally spaced concentrations on the observed range intersected with [0, 2].</p>'+
+        (DB.corrected_binned_pinn?'<h3>Downsampled PINN observations</h3><p>Each PINN uses all supplied observations on its selected grid. At one current, the 20 × 13 upload has only the initial frame for materials 37 and 45, leaving six eligible fits. The 40 × 26 fine variant and the 290 × 151 pilots fit all eight materials. Their learned starts use the corrected 20 × 13 FNO with 150 TTT updates when a time interval is available. At one current, materials 37 and 45 use the frozen prediction. The historical native CNN-initialized PINN requires 1,160 spatial cells. The largest supplied corrected grid has 290 cells.</p>':"")+
         '<h3>Supervised training</h3><p>Each network, current count, grid and seed has its own fit. All corrected runs use 100 epochs, AdamW, a starting learning rate of 0.001, weight decay of 0.01, a per-step cosine schedule and batches of 64. The eight normalized property coefficients supply the MSE target. The lowest validation MSE selects the checkpoint. All fits use float32 with TF32 disabled and one CPU thread. The seed-level CSV records exact checkpoint and epoch-trace SHA-256s along with the input hash.</p>'+revisionExportButton();
 }
 
 function renderNoiseRevision(){
     revisionNotice();
-    if(tab==="transport-290" || (tab==="cv-300" && revisionCorrected() && transportRows().some(r=>r.experiment==="PINN"))){
-        byId("content").innerHTML='<section class="panel">'+transportStudy(tab==="cv-300")+'</section>';
+    retestLink();
+    if(tab==="noise-retests"){
+        byId("domain").parentElement.hidden=true;
+        byId("content").innerHTML='<section class="panel noise-retests">'+showNoiseRetests()+'</section>';
+        return true;
+    }
+    if(tab==="overview"){
+        byId("domain").parentElement.hidden=true;
+        byId("content").innerHTML=transportOverview();
+        return true;
+    }
+    const experiment={"transport-290":"PINN","inverse-derivatives":"Derivative inputs","ttt-290":"TTT"}[tab];
+    if(experiment||tab==="cv-300"&&DB.transport290?.rows.some(r=>r.domain===dom()&&r.experiment==="PINN")){
+        if(tab==="cv-300"){location.replace("#transport-290");return true;}
+        byId("content").innerHTML='<section class="panel">'+transportStudy(experiment)+'</section>';
         if(byId("transportSeed"))byId("transportSeed").onchange=e=>{transportSeed=Number(e.target.value);render();};
         if(byId("transportSubset"))byId("transportSubset").onchange=e=>{transportCohort=e.target.value;render();};
         if(byId("transportCount"))byId("transportCount").onchange=e=>{transportCount=e.target.value;render();};
-        if(byId("transportInit"))byId("transportInit").onchange=e=>{transportInit=e.target.value;render();};
+        if(byId("transportMethod"))byId("transportMethod").onchange=e=>{transportMethod=e.target.value;render();};
+        if(byId("transportQuestion"))byId("transportQuestion").onchange=e=>{transportQuestion=e.target.value;render();};
+        if(byId("transportAlpha"))byId("transportAlpha").onchange=e=>{transportAlpha=e.target.value;render();};
         if(byId("fineCountLabel"))byId("fineCountLabel").hidden=true;
         return true;
     }
     if(tab==="accuracy"&&!revisionCorrected()&&DB.transport290){
-        byId("content").innerHTML='<section class="panel">'+showAccuracy()+transportAccuracy()+'</section>';
+        byId("content").innerHTML='<section class="panel">'+showAccuracy()+'</section>';
         if(byId("equalMethod")){byId("equalMethod").onchange=equalBudgetCases;equalBudgetCases();}
         return true;
     }
@@ -249,6 +289,12 @@ function renderNoiseRevision(){
         // The original view binds its plot and per-material selectors after inserting the markup.
         return false;
     }
+    else if(tab==="derivatives"&&DB.derivatives?.conditions.some(r=>r.domain===dom()))return false;
+    else if(({"fine-cv":"fine_cv","cv-width":"fine_cv_width","cv-budget":"fine_cv_budget"})[tab]){
+        const key={"fine-cv":"fine_cv","cv-width":"fine_cv_width","cv-budget":"fine_cv_budget"}[tab];
+        if(DB[key]?.rows.some(r=>r.domain===dom()))return false;
+        h=title("Corrected Gaussian pilot study")+'<p>Completed corrected runs for this schedule will appear here.</p>';
+    }
     else if(revisionDownstream.includes(tab)){
         byId("gradCountLabel").hidden=true;byId("gradStartLabel").hidden=true;byId("fineCountLabel").hidden=true;
         h=title("Corrected noisy refinement is pending")+'<p>This method used the earlier Gaussian observations or an initialization trained on them. It has not been rerun on the corrected source. The clean results remain available from the observation selector.</p><p><a href="#accuracy">View corrected supervised accuracy</a></p>';
@@ -261,6 +307,7 @@ function renderNoiseRevision(){
     else if(tab==="protocol")h=revisionProtocol();
     else return false;
     byId("content").innerHTML='<section class="panel">'+h+'</section>';
+    if(byId("binnedCaseMethod")){byId("binnedCaseMethod").onchange=showBinnedCases;showBinnedCases();}
     if(byId("revisionSeed"))byId("revisionSeed").onchange=e=>{gridSeed=Number(e.target.value);render();};
     return true;
 }

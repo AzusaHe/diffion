@@ -1,0 +1,45 @@
+{
+  "index_file": "cache/index.npz",
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "source_domains": [
+    "clean",
+    "gaussian_noisy"
+  ],
+  "source_materials_per_domain": 2000,
+  "eligible": 1947,
+  "split": {
+    "train": 1402,
+    "val": 156,
+    "test": 389
+  },
+  "currents": "original index column 0 for one, columns 0-2 for three",
+  "native_space": 1160,
+  "native_time": 151,
+  "space_bins": 80,
+  "cells_per_bin": 14.5,
+  "spatial_average": "uniform output FV bins; native cells weighted by exact overlap length",
+  "max_selected_frames": 52,
+  "selection": "rounded uniform indices among valid native frames including endpoints",
+  "selected_frames_per_current": [
+    2,
+    52
+  ],
+  "native_valid_frames_per_current": [
+    2,
+    151
+  ],
+  "trajectories_with_fewer_than_52": 2116,
+  "valid_frames_total": 230750,
+  "concentration_ranges": {
+    "clean": [
+      0.0022061809431761503,
+      1.9858328104019165
+    ],
+    "gaussian_noisy": [
+      0.0024623849894851446,
+      1.986104130744934
+    ]
+  },
+  "selected_native_noise_rms": 0.0007466728818283293,
+  "prepare_wall_s": 23.93205309996847
+}

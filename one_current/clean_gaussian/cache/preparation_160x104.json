@@ -1,0 +1,50 @@
+{
+  "index_file": "cache/index.npz",
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "source_domains": [
+    "clean",
+    "gaussian_noisy"
+  ],
+  "source_materials_per_domain": 2000,
+  "eligible": 1947,
+  "split": {
+    "train": 1402,
+    "val": 156,
+    "test": 389
+  },
+  "currents": "original index column 0 for one, columns 0-2 for three",
+  "native_space": 1160,
+  "native_time": 151,
+  "spatial_average": "uniform output FV bins; native cells weighted by exact overlap length",
+  "selection": "rounded uniform indices among valid native frames including endpoints",
+  "native_valid_frames_per_current": [
+    2,
+    151
+  ],
+  "grids_sharing_raw_read": [
+    "160x104",
+    "290x151"
+  ],
+  "timing_definition": "elapsed wall seconds from shared preparation startup to publication of this grid",
+  "space_bins": 160,
+  "cells_per_bin": 7.25,
+  "max_selected_frames": 104,
+  "selected_frames_per_current": [
+    2,
+    104
+  ],
+  "trajectories_with_fewer_than_104": 3548,
+  "valid_frames_total": 396417,
+  "concentration_ranges": {
+    "clean": [
+      0.0012056975392624736,
+      1.9898792505264282
+    ],
+    "gaussian_noisy": [
+      0.001542928977869451,
+      1.9897651672363281
+    ]
+  },
+  "selected_native_noise_rms": 0.0007465844111276277,
+  "prepare_wall_s": 45.8429366000928
+}

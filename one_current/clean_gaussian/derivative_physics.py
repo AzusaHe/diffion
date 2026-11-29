@@ -9,10 +9,10 @@ import torch
 from pinn_benchmark import CACHE, HERE, engine, statistics
 
 
-def check_fields(domain, currents, weight, data, rows, losses, points_per_current):
+def check_fields(domain, currents, weight, data, rows, losses, points_per_current, cache_root=CACHE, output_root=HERE):
     ids = data["ids"][rows]
-    cache = CACHE / ("derivative_fields" if weight else "derivative_control_fields")
-    directory = HERE / ("derivative_results" if weight else "derivative_controls")
+    cache = cache_root / ("derivative_fields" if weight else "derivative_control_fields")
+    directory = output_root / ("derivative_results" if weight else "derivative_controls")
     stem = f"{domain}__{currents}"
     checkpoint = torch.load(cache / f"{stem}__data__0.pt", map_location="cpu")
     field = checkpoint["params"]
@@ -28,6 +28,8 @@ def check_fields(domain, currents, weight, data, rows, losses, points_per_curren
         stats = statistics(observed[index], iota[index], times[index])
         state = {k: torch.as_tensor(v, dtype=torch.bool if k in ("mask", "vmask") else torch.float32)
                  for k, v in stats.items()}
+        if not (state["end_times"] > 0).all():
+            state["physics_current_mask"] = state["end_times"] > 0
         points = torch.stack([
             torch.quasirandom.SobolEngine(2, scramble=True, seed=27641 + 10 * int(mid) + j).draw(points_per_current)
             for j in range(currents)

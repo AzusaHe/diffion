@@ -17,6 +17,7 @@ if __package__:
     from .fine_cv_cohort_report import add_cohort_view, build_cohort_report
     from .fine_cv_w001_report import build_w001_report
     from .grid_comparison_report import GRIDS, build_grids, model_name, slug_for, supervised_architecture
+    from .report290_layout import apply_layout
 else:
     from corrected_noise_report import add_corrected_view, apply_corrected, archive_runs, corrected_exports
     from derivative_report import PAIRED, build_comparison
@@ -28,6 +29,7 @@ else:
     from fine_cv_cohort_report import add_cohort_view, build_cohort_report
     from fine_cv_w001_report import build_w001_report
     from grid_comparison_report import GRIDS, build_grids, model_name, slug_for, supervised_architecture
+    from report290_layout import apply_layout
 
 HERE = Path(__file__).resolve().parent
 DOMAINS = ("clean", "gaussian_noisy")
@@ -95,6 +97,7 @@ def write_report(payload, destination, html=None):
         html = html.replace(old, new)
     if payload.get("corrected_noisy"):
         html = add_corrected_view(HERE, html)
+        html = apply_layout(HERE, html)
     data=json.dumps(payload,allow_nan=False,ensure_ascii=False,separators=(",",":")).replace("</","<\\/")
     temp=destination.with_suffix(".building.html")
     temp.write_text(html.replace("__BENCHMARK_DATA__",data),encoding="utf-8")

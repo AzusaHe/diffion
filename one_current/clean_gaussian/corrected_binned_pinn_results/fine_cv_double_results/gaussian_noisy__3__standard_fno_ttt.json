@@ -1,0 +1,55 @@
+{
+  "n_test": 8,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "dtype": "float32",
+  "batch_size": 1,
+  "method": "standard",
+  "start": "fno_ttt",
+  "stages": {
+    "joint": 400
+  },
+  "total_updates": 400,
+  "archived_ttt_updates": 150,
+  "stage1_s": 12.006542999879457,
+  "stage2_s": 3.484586500097066,
+  "test_s": 15.491129499976523,
+  "correction_setup_s": 0.0,
+  "checkpoints": "cache/corrected_pilot290/fine_cv_double_results/3_fno_ttt",
+  "data_domain": "gaussian_noisy",
+  "currents": 3,
+  "field_widths": [
+    3,
+    44,
+    47,
+    46,
+    1
+  ],
+  "per_field_parameters": 4546,
+  "material_logits": 8,
+  "trainable_parameters": 9100,
+  "total_nn_parameters": 9092,
+  "source_grid": [
+    290,
+    151
+  ],
+  "source_sha256": "bfcae21023fd9341f1eeefc02a7972c13fc861b84eee69fec7aefe5edd1781dd",
+  "source_folder": "Corrected_noisy_data/290_151_noised",
+  "dataset_revision": "corrected_grid_native_v1",
+  "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "start_sha256": "cb65116f579aa1bbe48587a812e578dfbb49de86da35d8fed7ad3f3359c994c3",
+  "initialization_grid": [
+    20,
+    13
+  ],
+  "ttt_updates_by_id": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+  ]
+}

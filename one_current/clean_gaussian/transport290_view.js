@@ -52,59 +52,79 @@ function transportAccuracy() {
     const cohort = byId("cohort").value;
     const rows=transportPrimary();
     if (!rows.length) return "";
-    const cells = rows.map(row => {
-        const score = row.subsets[cohort];
-        return [row.label, transportStart(row), row.experiment === "PINN" ? row.anchor : "—",
-            row.currents, score.n, num(score.D,3), num(score.t,5), ms(row.pipeline_s_per_material)];
-    });
-    return '<h3>290 × 151 test-time training, derivative inputs and PINN refinement</h3>'+
-        revisionTable(["Method","Initialization","Anchor α","Currents","Materials","D error (%)","t₊ RMSE","Time/material"],cells)+
-        '<p><a href="#transport-290">View paired changes, budgets and training costs</a></p>';
+    const tables=[];
+    for(const [experiment,heading,link] of [["TTT","Test-time training","ttt-290"],["Derivative inputs","Derivative-input models","inverse-derivatives"],["PINN","500-update PINN refinement","transport-290"]]){
+        const pairs=new Map();
+        for(const row of rows.filter(r=>r.experiment===experiment)){
+            const key=JSON.stringify([row.method,row.start,row.anchor,row.reference_policy]);
+            if(!pairs.has(key))pairs.set(key,new Map());
+            pairs.get(key).set(row.currents,row);
+        }
+        if(!pairs.size)continue;
+        const cells=[];
+        for(const pair of pairs.values()){
+            const first=pair.values().next().value;
+            const start=transportStart(first);
+            const values=count=>{
+                const r=pair.get(count);
+                if(!r)return ["—","—","—","—"];
+                const s=r.subsets[cohort];
+                return [s.n,num(s.D,3),num(s.t,5),ms(r.pipeline_s_per_material)];
+            };
+            cells.push([first.label,first.start==="center"?"Center":start?start+" · 290 × 151":"—",experiment==="PINN"?first.anchor:"—",...values(1),...values(3)]);
+        }
+        tables.push('<h3>'+heading+' · 290 × 151</h3>'+
+            revisionTable(["Method","Starting network","Anchor α","One · materials","One · D (%)","One · t₊ RMSE","One · time/material","Three · materials","Three · D (%)","Three · t₊ RMSE","Three · time/material"],cells)+
+            '<p><a href="#'+link+'">Open '+heading.toLowerCase()+' details</a></p>');
+    }
+    return tables.join("");
 }
 
-let transportSeed=0, transportCohort="300", transportCount="", transportInit="";
+let transportSeed=0, transportCohort="300", transportCount="", transportMethod="standard", transportAlpha="0";
+let transportQuestion="starts";
 
 function transportSelect(id,label,value,options) {
     return '<label>'+esc(label)+' <select id="'+id+'">'+options.map(([key,text])=>
         '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(text)+'</option>').join("")+'</select></label>';
 }
 
-function transportStudy(onlyPinn=false) {
-    const rows = transportRows();
+function transportStudy(experiment="PINN") {
+    const rows = transportRows().filter(r=>r.experiment===experiment);
     const show = experiment => rows.filter(row => row.experiment === experiment);
-    let h=title(onlyPinn ? "300-material PINN refinement on the 290 × 151 grid" : "290-grid PINN and inverse models");
+    const captions={"PINN":"PINN refinement","TTT":"Test-time training","Derivative inputs":"Derivative inputs"};
+    let h=title(captions[experiment]);
     if (!rows.length) return h+'<p>Completed results for this observation domain will appear here.</p>';
-    h+='<p>D is scored by relative L₂ error in percent and t₊ by dimensionless RMSE. Each material uses the concentration range observed at its selected one or three currents. Both errors are medians across materials. Times are measured wall times on the RTX 4090. Several training jobs shared the GPU.</p>';
-    h+='<p>The completed '+(dom()==="clean"?"clean":"corrected Gaussian")+' results cover '+show("TTT").length+
-        ' TTT conditions, '+show("Derivative inputs").length+' derivative-input checkpoints and '+show("PINN").length+
-        ' PINN conditions. Each PINN condition includes all 300 materials.</p>';
-    if (!onlyPinn) {
+    h+='<p class="analysis-meta">290 × 151 grid · '+(dom()==="clean"?"Clean":"Corrected Gaussian noise")+
+        ' · '+(experiment==="PINN"?"300 materials":"389 held-out materials, including the 300-material PINN cohort")+'</p>';
+    if (experiment!=="PINN") {
         const selectRows=[["300","First 300 test materials"],["all","All 389 supervised test materials"]];
         const seeds=[...new Set(rows.filter(r=>r.experiment!=="PINN").map(r=>r.seed))].sort();
         if(!seeds.includes(transportSeed))transportSeed=0;
         h+='<div class="controls">'+transportSelect("transportSubset","Inverse-model evaluation cohort",transportCohort,selectRows)+
             (seeds.length>1?transportSelect("transportSeed","Inverse-model training seed",String(transportSeed),seeds.map(s=>[String(s),String(s)])):"")+
-            '</div><transport-inverse-figure></transport-inverse-figure>';
+            '</div><transport-inverse-figure experiment="'+experiment+'"></transport-inverse-figure>';
         const tt=show("TTT");
         if(tt.length) {
-            h+='<h3>Does test-time training improve property recovery?</h3>'+
-                '<p>Each material receives its own copy of the matching seed-0 network and 150 AdamW updates on the conservation residual. The learning rate is chosen on validation materials. Each row compares that network before and after adaptation on the same observed interval.</p>'+
+            h+='<p>TTT adapts a separate copy of the seed-0 network to each material with 150 AdamW updates on its conservation residual. The chart and table compare the same material before and after adaptation.</p><h3>Before and after adaptation</h3>'+
                 revisionTable(["Model","Currents","Materials","Chosen LR","D before (%)","D after (%)","D improved","t₊ before","t₊ after","t₊ improved","TTT time/material"],
                     tt.map(r=>{const s=r.subsets[transportCohort];return [r.label,r.currents,s.n,r.selected_lr,num(s.baseline_D,3),num(s.D,3),s.D_improved+"/"+s.n,num(s.baseline_t,5),num(s.t,5),s.t_improved+"/"+s.n,ms(r.fit_s_per_material)];}));
             h+='<details><summary>Conservation residual and learning-rate selection</summary>'+
-                revisionTable(["Model","Currents","Median residual before","Median residual after","Residual improved","Rate search","Shared pretraining"],tt.map(r=>
-                    [r.label,r.currents,num(r.residual_before,5),num(r.residual_after,5),r.residual_improved+"/"+r.n_test,ms(r.validation_search_s),ms(r.shared_training_s)]))+
+                revisionTable(["Model","Currents","Materials","Median residual before","Median residual after","Residual improved","Rate search","Shared pretraining"],tt.map(r=>{
+                    const s=r.subsets[transportCohort];return [r.label,r.currents,s.n,num(s.residual_before,5),num(s.residual_after,5),s.residual_improved+"/"+s.n,ms(r.validation_search_s),ms(r.shared_training_s)];}))+
                 '<p>The score is the median observed-range log-D MSE on 100 validation materials. The original schedule selects the best of the three positive rates. Zero steps provides a frozen-checkpoint comparison.</p>'+
                 revisionTable(["Model","Currents","Zero steps","LR 0.00001","LR 0.0001","LR 0.001"],tt.map(r=>
                     [r.label,r.currents,r.validation_unadapted==null?"—":num(r.validation_unadapted,5),...["1e-05","0.0001","0.001"].map(lr=>num(r.validation_scores[lr],5))]))+'</details>';
         }
         const derivatives=show("Derivative inputs");
         if(derivatives.length) {
-            h+='<h3>Observation derivatives as inverse-model inputs</h3>'+
-                '<p>The added channels are ∂c/∂τ, ∂c/∂x, ∂²c/∂x² and ∂v/∂x, computed from the observed concentration and its reconstructed velocity. Each channel uses training-only normalization. The baseline uses the same seed, architecture family, training split and 100-epoch budget. This tests derivative conditioning as described in Goel et al., <i>PDEInvBench</i>, section 5.2.</p>'+
-                revisionTable(["Model","Currents","Materials","Baseline D (%)","Derivatives D (%)","Baseline t₊","Derivatives t₊","Parameters (base → new)","Training","Baseline inference/material¹","Derivative inference/material"],
-                    derivatives.filter(r=>r.seed===transportSeed).map(r=>{const s=r.subsets[transportCohort];return [r.label,r.currents,s.n,num(s.baseline_D,3),num(s.D,3),num(s.baseline_t,5),num(s.t,5),r.baseline_parameters+" → "+r.parameters,ms(r.shared_training_s),r.baseline_inference_s_matched==null?"—":ms(r.baseline_inference_s_matched),ms(r.fit_s_per_material)];}))+
-                '<p class="fineprint">¹ The baseline inference time is filled when both checkpoints have been timed together with the held-out inputs resident on the GPU. Training and input preparation are separate.</p>';
+            const chosen=derivatives.filter(r=>r.seed===transportSeed);
+            h+='<p>The augmented network receives four extra observations per current, ∂c/∂τ, ∂c/∂x, ∂²c/∂x² and ∂v/∂x. Both networks use the same seed and 100 training epochs. Velocity is reconstructed from concentration.</p><h3>Matched model comparisons</h3>'+
+                revisionTable(["Network","Currents","Baseline D (%)","With derivatives D (%)","Baseline t₊","With derivatives t₊"],
+                    chosen.map(r=>{const s=r.subsets[transportCohort];return [r.architecture==="fno"?"FNO":"CNN-MLP",r.currents,num(s.baseline_D,3),num(s.D,3),num(s.baseline_t,5),num(s.t,5)];}))+
+                '<details><summary>Network sizes and measured cost</summary>'+
+                revisionTable(["Network","Currents","Parameters (base → new)","Training","Baseline inference/material","Derivative inference/material"],
+                    chosen.map(r=>[r.architecture==="fno"?"FNO":"CNN-MLP",r.currents,r.baseline_parameters+" → "+r.parameters,ms(r.shared_training_s),r.baseline_inference_s_matched==null?"—":ms(r.baseline_inference_s_matched),ms(r.fit_s_per_material)]))+
+                '<p>Inference timings use matching held-out inputs resident on the GPU. The added channels follow section 5.2 of Goel et al., <i>PDEInvBench</i>.</p></details>';
             const bySeed=[];
             for(const architecture of ["fno","conv_mlp"]) for(const count of [1,3]) {
                 const group=derivatives.filter(r=>r.architecture===architecture&&r.currents===count);
@@ -122,24 +142,38 @@ function transportStudy(onlyPinn=false) {
     }
     const pinn=show("PINN");
     if(pinn.length) {
-        const starts=[["","All starts"],...Object.entries({center:"Center", fno:"FNO", fno_ttt:"FNO + TTT", fno_derivatives:"Derivative-input FNO"}).filter(([s])=>pinn.some(r=>r.start===s))];
-        if(!starts.some(([s])=>s===transportInit))transportInit="";
-        const visible=pinn.filter(r=>(!transportCount||String(r.currents)===transportCount)&&(!transportInit||r.start===transportInit));
-        h+='<h3>500-update PINN refinement</h3><p>Each current and start uses the same 300 materials. Standard training uses 500 joint Adam updates. The three correction weights share 236 field-prefit and 139 joint updates, followed by 125 correction updates. During correction, w scales the sum of the normalized concentration and reconstructed-velocity observation losses. Each c or v network has 4,546 parameters. A TTT warm start adds its earlier 150 updates to the pipeline cost.</p>'+
-            '<p>With α = 1, each run is anchored to its own frozen starting curves. Center uses the curves defined by eight coefficients at 0.5. FNO uses the plain prediction, and FNO + TTT uses the adapted prediction. The penalty is the mean of the relative L₂ changes in D(c) and t₊(c) over 301 concentrations on the observed interval, adapting equations 5–6 of Goel et al., <i>PDEInvBench</i>. Alpha zero uses the original objective. The clean, unanchored center rows reuse the verified 500-update clean controls.</p>'+
-            '<transport-pinn-figure></transport-pinn-figure>'+
-            '<div class="controls">'+transportSelect("transportCount","Currents",transportCount,[["","One and three"],["1","One"],["3","Three"]])+
-            transportSelect("transportInit","PINN start",transportInit,starts)+'</div>'+
-            revisionTable(["Method","Currents","Start","α","Anchor reference","Initial D (%)","Final D (%)","Initial t₊","Final t₊","PINN time/material","Pipeline time/material"],
-                visible.map(r=>{const s=r.subsets.all;return [r.label,r.currents,transportStart(r),r.anchor,r.anchor_reference||"—",num(s.baseline_D,3),num(s.D,3),num(s.baseline_t,5),num(s.t,5),ms(r.fit_s_per_material),ms(r.pipeline_s_per_material)];}));
-        const anchors=visible.filter(r=>r.anchor&&r.unanchored_D_change!=null);
-        if(anchors.length) h+='<h4>Effect of anchoring with matched starts</h4><p>Negative median paired changes indicate smaller error with the anchor. Each change uses all 300 paired materials.</p>'+
-            revisionTable(["PINN method","Currents","Start","Change in D (percentage points)","Change in t₊ RMSE"],
-                anchors.map(r=>[r.label,r.currents,transportStart(r),num(r.unanchored_D_change,4),num(r.unanchored_t_change,6)]));
-        if(visible.length)h+='<details><summary>Curve changes and agreement with observed fields</summary>'+
+        const methods=[["standard","Standard PINN"],["correction_w001","Correction · w = 0.01"],["correction_w1","Correction · w = 1"],["correction_w100","Correction · w = 100"]];
+        const allowed=r=>!transportCount||String(r.currents)===transportCount;
+        const visible=pinn.filter(r=>allowed(r)&&r.method===transportMethod&&(transportQuestion==="anchor"||String(r.anchor)===transportAlpha));
+        const anchors=pinn.filter(r=>allowed(r)&&r.anchor===1&&r.method===transportMethod&&r.unanchored_D_change!=null);
+        const choices=[["starts","Compare starting points"],["anchor","Measure the anchor effect"]];
+        h+='<div class="controls">'+transportSelect("transportQuestion","Comparison",transportQuestion,choices)+
+            transportSelect("transportMethod","PINN training",transportMethod,methods)+
+            transportSelect("transportCount","Table currents",transportCount,[["","One and three"],["1","One"],["3","Three"]])+
+            (transportQuestion==="starts"?transportSelect("transportAlpha","Curve anchor",transportAlpha,[["0","Off"],["1","On · α = 1"]]):"")+'</div>';
+        if(transportQuestion==="starts"){
+            h+='<transport-pinn-figure method="'+transportMethod+'" anchor="'+transportAlpha+'"></transport-pinn-figure>'+
+                '<h3>How much did refinement change the prediction?</h3>'+
+                revisionTable(["Currents","Start","D before (%)","D after (%)","t₊ before","t₊ after","Time/material"],
+                    visible.map(r=>{const s=r.subsets.all;return [r.currents,transportStart(r),num(s.baseline_D,3),num(s.D,3),num(s.baseline_t,5),num(s.t,5),ms(r.pipeline_s_per_material)];}));
+        }else{
+            const without=r=>pinn.find(b=>b.anchor===0&&b.method===r.method&&b.start===r.start&&b.currents===r.currents);
+            h+='<h3>What changed when the starting curves were anchored?</h3>'+
+                '<p>Each comparison keeps the same 300 materials, starting point, current selection and training budget. The final two columns give the median of the material-level changes. Negative values favor anchoring.</p>'+
+                revisionTable(["Currents","Start","D off (%)","D on (%)","t₊ off","t₊ on","Paired Δ D (pp)","Paired Δ t₊"],
+                    anchors.map(r=>{const a=r.subsets.all,b=without(r).subsets.all;return [r.currents,transportStart(r),num(b.D,3),num(a.D,3),num(b.t,5),num(a.t,5),num(r.unanchored_D_change,4),num(r.unanchored_t_change,6)];}));
+            if(!anchors.length)h+='<p>A matched anchor comparison for this selection is still in progress.</p>';
+        }
+        h+='<details><summary>Training schedule, starting points and anchor definition</summary>'+
+            '<p>Standard PINN uses 500 joint Adam updates. Data-first + correction uses 236 concentration/velocity prefit updates, 139 joint updates, then 125 correction updates. During correction, w scales the two observation losses. Each field network has 4,546 parameters. A TTT start adds 150 earlier adaptation updates.</p>'+
+            '<p>Center sets eight normalized coefficients to 0.5. FNO, FNO + TTT and derivative-input FNO use separate predictions from the matching 290-grid models. With α = 1, each run uses its own starting curves as the fixed reference. The anchor averages relative L₂ changes in D and t₊ over the observed range. The unanchored clean center arms reuse the 500-update clean controls.</p></details>'+
+            '<details><summary>Inspect individual conditions, field errors and costs</summary>'+
+            revisionTable(["Method","Currents","Start","α","D before (%)","D after (%)","t₊ before","t₊ after","PINN time/material","Pipeline time/material"],
+                pinn.filter(allowed).map(r=>{const s=r.subsets.all;return [r.label,r.currents,transportStart(r),r.anchor,num(s.baseline_D,3),num(s.D,3),num(s.baseline_t,5),num(s.t,5),ms(r.fit_s_per_material),ms(r.pipeline_s_per_material)];}));
+        if(visible.length)h+='<h4>Curve changes and agreement with observed fields</h4>'+
             '<p>Curve change is the median relative L₂ distance from the frozen reference, in percent. For an unanchored fit the reference is its start. Field RMSE uses the input concentration and velocity reconstructed from it. Property accuracy above uses the true synthetic properties.</p>'+
             revisionTable(["Method","Currents","Start","Anchor α","D curve change (%)","t₊ curve change (%)","c RMSE","v RMSE"],
-            visible.map(r=>[r.label,r.currents,transportStart(r),r.anchor,num(r.D_drift_pct,3),num(r.t_drift_pct,3),num(r.median_c_rmse,6),num(r.median_v_rmse,6)]))+'</details>';
+            visible.map(r=>[r.label,r.currents,transportStart(r),r.anchor,num(r.D_drift_pct,3),num(r.t_drift_pct,3),num(r.median_c_rmse,6),num(r.median_v_rmse,6)]));
         const paired=visible.filter(r=>r.start!=="center"&&r.center_D_change!=null);
         if(paired.length)h+='<details><summary>Compare each learned start with center on the same 300 materials</summary><p>Each entry is the median of the material-level difference, learned start minus center, at the same anchor setting. Negative values favor the learned start.</p>'+
             revisionTable(["PINN method","Currents","Learned start","Anchor α","Change in D (percentage points)","Change in t₊ RMSE"],
@@ -149,14 +183,17 @@ function transportStudy(onlyPinn=false) {
             '<p>Each difference is measured after the same 500 PINN updates, paired by material, current count, method and anchor setting. A negative value favors the listed start.</p>'+
             revisionTable(["PINN method","Currents","Warm start","Anchor α","Change in D (percentage points)","Change in t₊ RMSE"],
             variants.map(r=>[r.label,r.currents,transportStart(r),r.anchor,num(r.standard_FNO_start_D_change,4),num(r.standard_FNO_start_t_change,6)]))+'</details>';
+        h+='</details>';
     }
-    const currentPairs=rows.filter(r=>r.seed===0 && r.three_minus_one_D!=null && (!onlyPinn || r.experiment==="PINN"));
+    const cohort=experiment==="PINN"?"300":transportCohort;
+    const currentPairs=rows.filter(r=>r.seed===(experiment==="PINN"?0:transportSeed) && r.subsets[cohort].three_minus_one_D!=null &&
+        (experiment!=="PINN"||r.method===transportMethod&&(transportQuestion==="anchor"||String(r.anchor)===transportAlpha)));
     if(currentPairs.length) h+='<details><summary>Compare three currents with one current on the same materials</summary>'+
         '<p>The one-current measurement is included in the three-current set. Each prediction is scored over its own observed concentration interval. A wider interval can make property recovery harder. Each change below is the median of the paired material differences, three currents minus one.</p>'+
-        revisionTable(["Method and start","Materials","Change in observed c span","Change in D (percentage points)","Change in t₊ RMSE"],currentPairs.map(r=>
-            [transportLabel(r),r.n_test,num(r.three_minus_one_observed_span,4),num(r.three_minus_one_D,4),num(r.three_minus_one_t,6)]))+'</details>';
-    return h+'<button class="export" onclick="revisionDownload(DB.transport290.summary_csv,\'transport290_accuracy_cost.csv\')">Download run summaries</button> '+
-        '<button class="export" onclick="transportMaterials()">Download per-material scores</button>';
+        revisionTable(["Method and start","Materials","Change in observed c span","Change in D (percentage points)","Change in t₊ RMSE"],currentPairs.map(r=>{
+            const s=r.subsets[cohort];return [transportLabel(r),s.n,num(s.three_minus_one_observed_span,4),num(s.three_minus_one_D,4),num(s.three_minus_one_t,6)];}))+'</details>';
+    return h+'<div class="report-section-links"><button class="export" onclick="revisionDownload(DB.transport290.summary_csv,\'transport290_accuracy_cost.csv\')">Download run summaries</button> '+
+        '<button class="export" onclick="transportMaterials()">Download per-material scores</button></div>';
 }
 
 async function transportMaterials() {

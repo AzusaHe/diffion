@@ -4,6 +4,7 @@ import csv
 import gzip
 import io
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,114 @@ PINN_METHODS = {"standard": "Standard PINN", "correction_w001": "Data-first + co
 STARTS = {"center": "Center", "fno": "FNO", "fno_ttt": "FNO + TTT", "fno_derivatives": "Derivative-input FNO"}
 FAMILIES = {"fno": "FNO", "conv_mlp": "CNN-MLP"}
 PREFIX = "transport290_"
+ARCHIVED_PINN = "grid290_cv_wide500_n300_"
+
+
+def archived_pinn_slots():
+    """Order of the published 300-material controls, including the later w=0.01 study."""
+    return [(count, method, start) for methods in (("standard", "correction_w1", "correction_w100"), ("correction_w001",))
+            for count in (1, 3) for method in methods for start in ("center", "fno_ttt")]
+
+
+def merge_accuracy(payload, accuracy, replacements):
+    """Keep historical arms at their existing positions and put native results in their matched slots."""
+    previous = csv.DictReader(io.StringIO(payload["corrected_noisy"]["all_accuracy_csv"]))
+    grids = {str(width): f"{width}x{frames}" for width, frames in payload["grid_comparison"]["grids"]}
+    retained, controls = [], {}
+    slots = archived_pinn_slots()
+    archived_names = {(count, ARCHIVED_PINN + method + "_" + start): (count, method, start)
+                      for count, method, start in slots}
+    for row in previous:
+        name = row["method"]
+        if name.startswith(PREFIX):
+            continue
+        if name.startswith("grid290_"):
+            row["observation_grid"] = "290x151"
+            if name.startswith("grid290_cv_") and name.endswith("_fno_ttt"):
+                row["initialization_grid"] = "20x13"
+        elif match := re.fullmatch(r"(?:conv_mlp|fno)_grid(\d+)", name):
+            row["observation_grid"] = grids[match[1]]
+        elif name in ("mlp", "fno", "mlp_ttt", "fno_ttt"):
+            row["observation_grid"] = "20x13"
+            if name.endswith("_ttt"):
+                row["initialization_grid"] = "20x13"
+        slot = archived_names.get((int(row["currents"]), name))
+        if slot and row["domain"] == "clean" and row["n_test"] == "300":
+            controls[slot] = row
+        else:
+            retained.append(row)
+    controls.update(replacements)
+    replaced = {(row["domain"], row["currents"], row["method"]) for row in replacements.values()}
+    # These controls were appended after the earlier cohorts. Reconstructing their slots
+    # also preserves publication order when rebuilding a payload with the archive removed.
+    merged = retained + [controls[slot] for slot in slots if slot in controls]
+    merged.extend(row for row in accuracy if (row["domain"], row["currents"], row["method"]) not in replaced)
+    payload["corrected_noisy"]["all_accuracy_csv"] = csv_text(merged)
+
+
+def filter_table(source, keep, fields=None):
+    """Filter an embedded CSV while retaining its original columns and header convention."""
+    reader = csv.DictReader(io.StringIO(source), fieldnames=fields)
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=reader.fieldnames)
+    if fields is None:
+        writer.writeheader()
+    writer.writerows(r for r in reader if keep(r))
+    return buffer.getvalue()
+
+
+def sanitize_publication(payload, replacements):
+    """Publish clean archive records and the independently verified corrected-noise runs."""
+    revision = payload["corrected_noisy"]["revision"]
+    runs = payload["runs"]
+    payload["runs"] = {k: r for k, r in runs.items()
+                       if r["domain"] == "clean" or r["meta"].get("dataset_revision") == revision}
+    payload["seeds"] = {k: v for k, v in payload["seeds"].items() if k in payload["runs"]}
+    payload["residuals"] = {k: v for k, v in payload.get("residuals", {}).items() if k.startswith("clean__")}
+    for name in ("conditions", "physics"):
+        payload["derivatives"][name] = [r for r in payload["derivatives"][name] if r["domain"] == "clean"]
+    equal = payload["equal_budget"]
+    equal["rows"] = [r for r in equal["rows"] if r["domain"] == "clean"]
+    # The equal-budget export also contains the four corrected 20 × 13 supervised baselines.
+    equal["csv"] = filter_table(equal["csv"], lambda r: r["domain"] == "clean" or
+                                (r["method"] in ("fno", "mlp") and
+                                 f"{r['domain']}__{r['currents']}__{r['method']}" in payload["runs"]))
+    fields = next(csv.reader(io.StringIO(equal["csv"])))
+    slots = set(archived_pinn_slots())
+    for name in ("fine_cv", "fine_cv_width", "fine_cv_budget", "fine_cv_300", "fine_cv_w001"):
+        study = payload.get(name)
+        if not study:
+            continue
+        large = name in ("fine_cv_300", "fine_cv_w001")
+        covered = {s for s in slots if (s[1] == "correction_w001") == (name == "fine_cv_w001")}
+        if large and covered <= replacements.keys():
+            del payload[name]
+            continue
+
+        def keep(row):
+            return row["domain"] == "clean" and (not large or
+                    (int(row["currents"]), row["method"], row["start"]) not in replacements)
+
+        study["rows"] = [r for r in study["rows"] if keep(r)]
+        if "reference" in study:
+            study["reference"] = [r for r in study["reference"] if r["domain"] == "clean"]
+        if "cases" in study:
+            study["cases"] = {k: v for k, v in study["cases"].items() if k.startswith("clean__")}
+        for table in ("summary_csv", "case_csv"):
+            study[table] = filter_table(study[table], keep)
+        matched = {(count, ARCHIVED_PINN + method + "_" + start) for count, method, start in replacements}
+        study["accuracy_csv_append"] = filter_table(study["accuracy_csv_append"],
+            lambda r: r["domain"] == "clean" and (int(r["currents"]), r["method"]) not in matched, fields)
+        if name == "fine_cv_300":
+            # The original audit and timing aggregates pool clean and superseded noisy runs.
+            study.pop("native_audit", None)
+            study.pop("graph_timing", None)
+    for k in ("selected_native_noise_rms", "index_s", "total_prepare_s"):
+        payload["preparation"].pop(k, None)
+    payload["cnn_prep"].pop("gaussian_noisy", None)
+    # These preparation timings and counts combine the two original domains. The
+    # corrected grid-native preparation records live in corrected_noisy.preparation.
+    payload["grid_comparison"].pop("preparation", None)
 
 
 def csv_text(rows):
@@ -92,6 +201,23 @@ def initializer(root, row, ids):
 
 def describe(row, data, meta, root, ids, truth, errors, study_bounds):
     n = 300 if row["experiment"] == "PINN" else 389
+    revision = "original_clean" if row["domain"] == "clean" else "corrected_grid_native_v1"
+    expected = dict(domain=row["domain"], currents=row["currents"], dataset_revision=revision,
+                    source_grid=[290, 151], n_test=n)
+    if row["experiment"] == "PINN":
+        stages = {"joint": 500} if row["method"] == "standard" else {"field_prefit": 236, "joint": 139, "correction": 125}
+        expected.update(start=row["start"], method=row["method"], total_updates=500,
+                        stages=stages, anchor_weight=row["anchor"])
+    for field, value in expected.items():
+        if meta.get(field) != value:
+            raise ValueError(f"{row['result']}: expected {field}={value!r}, found {meta.get(field)!r}")
+    pinn_updates = 500 if row["experiment"] == "PINN" else 0
+    ttt_updates = 150 if row["experiment"] == "TTT" or row["start"] == "fno_ttt" else 0
+    learned_start = row["experiment"] == "TTT" or row["start"] in ("fno", "fno_ttt", "fno_derivatives")
+    row.update(dataset_revision=revision, observation_grid="290x151",
+               initialization_grid="290x151" if learned_start else "",
+               pinn_updates=pinn_updates, ttt_updates=ttt_updates,
+               per_material_updates=pinn_updates + ttt_updates)
     np.testing.assert_array_equal(data["ids"], ids[:n])
     lo, hi, theta = (data[k] for k in ("lo", "hi", "theta"))
     if theta.shape != (n, 8) or not np.isfinite(theta).all() or np.any((theta < 0) | (theta > 1)):
@@ -141,20 +267,36 @@ def describe(row, data, meta, root, ids, truth, errors, study_bounds):
         row["median_v_rmse"] = float(np.median(data["v_rmse"]))
     if row["experiment"] == "Derivative inputs" and "baseline_test_s_same_protocol" in meta:
         row["baseline_inference_s_matched"]=meta["baseline_test_s_same_protocol"]/n
-    return dict(d=d,t=t,d0=d0,t0=t0,span=np.minimum(hi,2)-np.maximum(lo,0))
+    metrics=dict(d=d,t=t,d0=d0,t0=t0,span=np.minimum(hi,2)-np.maximum(lo,0))
+    if row["experiment"]=="TTT":
+        metrics.update(res0=data["residual_before"],res=data["residual_after"])
+    return metrics
 
 
 def summarize(metrics, selection):
     d,t,d0,t0,span=(metrics[k][selection] for k in ("d","t","d0","t0","span"))
-    return dict(n=len(d), D=float(np.median(d)), t=float(np.median(t)),
+    stats=dict(n=len(d), D=float(np.median(d)), t=float(np.median(t)),
                 baseline_D=float(np.median(d0)), baseline_t=float(np.median(t0)),
                 paired_D_change=float(np.median(d-d0)), paired_t_change=float(np.median(t-t0)),
                 D_improved=int(np.sum(d<d0)), t_improved=int(np.sum(t<t0)), observed_span=float(np.median(span)))
+    if "res" in metrics:
+        before,after=metrics["res0"][selection],metrics["res"][selection]
+        stats.update(residual_before=float(np.median(before)),residual_after=float(np.median(after)),
+                     residual_improved=int(np.sum(after<before)))
+    return stats
 
 
 def build(root, payload, errors):
     conditions = collect(root)
+    # A checkout with only some of the published archives must not silently erase
+    # conditions from a prior verified report. Partial studies can still grow.
+    published = {r["result"] for r in payload.get("transport290", {}).get("rows", ())
+                 if r.get("observation_grid") == "290x151"}
+    available = {r["result"] for r, _, _ in conditions}
+    if missing := published - available:
+        raise ValueError("Missing previously published 290-grid result: " + min(missing))
     if not conditions:
+        sanitize_publication(payload, {})
         return
     validation_file=root/"ttt_290_results/validation_sweep.csv"
     unadapted={}
@@ -167,6 +309,7 @@ def build(root, payload, errors):
         mask = index["split"]=="test"
         ids, truth = index["ids"][mask], index["theta"][mask]
     rows, summary_rows, accuracy, material_rows = [], [], [], []
+    replacements = {}
     study_bounds, groups = {}, {}
     for row, data, meta in conditions:
         metrics = describe(row,data,meta,root,ids,truth,errors,study_bounds)
@@ -196,9 +339,13 @@ def build(root, payload, errors):
         clean=groups.get(("clean",*key[1:]))
         one=groups.get((key[0],1,*key[2:]))
         if row["currents"]==3 and one is not None:
-            row["three_minus_one_D"]=float(np.median(met["d"]-one["d"]))
-            row["three_minus_one_t"]=float(np.median(met["t"]-one["t"]))
-            row["three_minus_one_observed_span"]=float(np.median(met["span"]-one["span"]))
+            for cohort,stats in row["subsets"].items():
+                select=(np.isin(ids[:row["n_test"]],payload["equal_budget"]["shared_ids"])
+                        if cohort=="6" else slice(0,stats["n"]))
+                for prop,field in [("D","d"),("t","t"),("observed_span","span")]:
+                    stats["three_minus_one_"+prop]=float(np.median((met[field]-one[field])[select]))
+            for prop in ("D","t","observed_span"):
+                row["three_minus_one_"+prop]=row["subsets"]["all"]["three_minus_one_"+prop]
         if row["domain"]=="gaussian_noisy" and clean is not None:
             for cohort,stats in row["subsets"].items():
                 select=(np.isin(ids[:row["n_test"]],payload["equal_budget"]["shared_ids"])
@@ -224,20 +371,25 @@ def build(root, payload, errors):
                  arm=" / ".join(x for x in (row["label"],STARTS.get(row["start"],""),"anchored" if row["anchor"] else "") if x),
                  n_test=row["n_test"], D_median_pct=full["D"],t_median_rmse=full["t"],median_observed_c_span=full["observed_span"],
                  matched6_D_median_pct=shared["D"],matched6_t_median_rmse=shared["t"],matched6_median_observed_c_span=shared["observed_span"],
-                 ttt_updates=150 if row["experiment"]=="TTT" or row["start"]=="fno_ttt" else 0,
+                 ttt_updates=row["ttt_updates"], pinn_updates=row["pinn_updates"],
+                 per_material_updates=row["per_material_updates"],
                  budget=500 if row["experiment"]=="PINN" else (150 if row["experiment"]=="TTT" else "100 epochs"),
-                 device=row["device"],dataset_revision="corrected_grid_native_v1" if row["domain"]=="gaussian_noisy" else "original_clean",
-                 initialization_grid="290x151" if row["start"] and row["start"]!="center" else "")
+                 device=row["device"],dataset_revision=row["dataset_revision"],
+                 observation_grid=row["observation_grid"], initialization_grid=row["initialization_grid"])
         for k in ("pipeline_s_per_material","fit_s_per_material","initialization_s_per_material","shared_training_s","validation_search_s"):
             acc[k]=row[k]
         if row["experiment"]=="PINN":
             acc.update(field_prefit_updates=0 if row["method"]=="standard" else 236,
                        joint_updates=500 if row["method"]=="standard" else 139,
                        correction_updates=0 if row["method"]=="standard" else 125)
+            if row["domain"] == "clean" and row["anchor"] == 0 and row["start"] in ("center", "fno_ttt"):
+                slot = (row["currents"], row["method"], row["start"])
+                if slot in replacements:
+                    raise ValueError(f"Duplicate native PINN replacement for {slot!r}")
+                replacements[slot] = acc
         accuracy.append(acc)
-    previous=csv.DictReader(io.StringIO(payload["corrected_noisy"]["all_accuracy_csv"]))
-    retained=[r for r in previous if not r["method"].startswith(PREFIX)]
-    payload["corrected_noisy"]["all_accuracy_csv"]=csv_text(retained+accuracy)
+    merge_accuracy(payload, accuracy, replacements)
+    sanitize_publication(payload, replacements)
     packed = gzip.compress(csv_text(material_rows).encode("utf-8"), mtime=0)
     payload["transport290"]=dict(rows=rows, summary_csv=csv_text(summary_rows), materials_gz=base64.b64encode(packed).decode("ascii"))
 
@@ -248,7 +400,14 @@ def exports(study):
 
 
 def inject(root,html):
-    tag='<button data-tab="transport-290">290-grid PINN and inverse models</button>'
-    if tag not in html:
-        html=html.replace('<button data-tab="accuracy">Accuracy</button>','<button data-tab="accuracy">Accuracy</button>'+tag,1)
-    return html
+    tab_ids="overview|noise-retests|ttt-290|inverse-derivatives|transport-290"
+    html=re.sub(r'<button data-tab="(?:'+tab_ids+r')">[^<]*</button>','',html)
+    key='<button data-tab="accuracy">Accuracy</button>'
+    experiments=('<button data-tab="noise-retests">Noise retest status</button>'
+                 '<button data-tab="ttt-290">Test-time training</button>'
+                 '<button data-tab="inverse-derivatives">Derivative inputs</button>'
+                 '<button data-tab="transport-290">PINN refinement</button>')
+    if html.count(key)!=1:
+        raise ValueError("Expected exactly one master Accuracy view")
+    html=html.replace(key,'<button data-tab="overview">Overview</button>'+key+experiments,1)
+    return html.replace('return views.has(view)?view:"accuracy";','return views.has(view)?view:"overview";')

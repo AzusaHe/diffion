@@ -35,12 +35,13 @@ def add_width_view(root, html):
     return html
 
 
-def build_width_comparison(root, payload, errors, preview=False):
+def build_width_comparison(root, payload, errors, preview=False, *, wide=None):
     base = payload.get("fine_cv")
     if not base:
         return None
-    wide = build_fine_cv(root, payload["materials"], payload["runs"], errors, payload["equal_budget"],
-                         preview=True, result_dir="fine_cv_double_results")
+    if wide is None:
+        wide = build_fine_cv(root, payload["materials"], payload["runs"], errors, payload["equal_budget"],
+                             preview=True, result_dir="fine_cv_double_results")
     if not wide:
         return None
     assert base["protocol"]["field_widths"] == [3,32,32,32,1]

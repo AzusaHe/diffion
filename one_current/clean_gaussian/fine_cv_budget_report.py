@@ -33,12 +33,13 @@ def add_budget_view(root, html):
     return html
 
 
-def build_budget_comparison(root, payload, errors, preview=False):
+def build_budget_comparison(root, payload, errors, preview=False, *, longer=None):
     shorter=payload.get("fine_cv_width")
     if not shorter:
         return None
-    longer=build_fine_cv(root,payload["materials"],payload["runs"],errors,payload["equal_budget"],True,
-                         result_dir="fine_cv_double_500_results")
+    if longer is None:
+        longer=build_fine_cv(root,payload["materials"],payload["runs"],errors,payload["equal_budget"],True,
+                             result_dir="fine_cv_double_500_results")
     if not longer:
         return None
     assert shorter["protocol"]["checkpoint_steps"] == [0,300,400]

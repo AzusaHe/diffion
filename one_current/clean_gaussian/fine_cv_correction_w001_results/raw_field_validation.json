@@ -1,0 +1,88 @@
+{
+  "domains": [
+    "clean"
+  ],
+  "completed_domain": "clean",
+  "materials": 300,
+  "contexts": 1200,
+  "pipelines": 1200,
+  "endpoint_records": 2400,
+  "field_evaluations_at_updates": [
+    375,
+    500
+  ],
+  "max_c_rmse_abs": 1.6266887871430047e-08,
+  "max_v_rmse_abs": 2.6666403640795977e-08,
+  "identical_correction_starts_verified": 1200,
+  "compared_previous_observation_weights": [
+    1,
+    100
+  ],
+  "min_observed_frames_per_current": 3,
+  "max_observed_frames_per_current": 151,
+  "validation": "All new branch starts match both original correction arms tensor by tensor via SHA-256. Both original field networks and all frequency/amplitude constants stay fixed. Both additive field networks and the eight material logits change in the 125 correction updates. CPU field evaluation uses 290 four-cell native concentration averages, two Gauss nodes per prediction bin, every valid native observation time and independently reconstructed velocity targets.",
+  "objective_check": {
+    "description": "A float64 CPU evaluation on the same saved stage-375 fields and fixed test collocation points confirms that the observation weight multiplies both normalized c and v mean squared errors. Salt, volume and wall terms each have weight one. Observed-slope weight is zero.",
+    "material_id": 2,
+    "domain": "clean",
+    "currents": 3,
+    "start": "fno_ttt",
+    "points_per_current": 8,
+    "correction_initial_hash": "ae0211cca8b18fd103a4d68db0ba199248b3773d9a6713c46410968f1bdcdd2a",
+    "sigma_c": 0.0009999999999663674,
+    "sigma_v": 0.0007626125358897991,
+    "normalized_c_plus_v_loss": 2921.8607955284215,
+    "compared_weights": [
+      {
+        "observation_weight": 0.01,
+        "engine_loss": 39.37877968889841,
+        "reconstructed_loss": 39.37877968889844,
+        "salt_conservation": 8.192460477824081,
+        "volume_conservation": 1.875032109865415,
+        "wall_flux": 0.09267914592472942
+      },
+      {
+        "observation_weight": 1.0,
+        "engine_loss": 2932.0209672620335,
+        "reconstructed_loss": 2932.020967262036,
+        "salt_conservation": 8.192460477824081,
+        "volume_conservation": 1.875032109865415,
+        "wall_flux": 0.09267914592472942
+      },
+      {
+        "observation_weight": 100.0,
+        "engine_loss": 292196.2397245755,
+        "reconstructed_loss": 292196.2397245757,
+        "salt_conservation": 8.192460477824081,
+        "volume_conservation": 1.875032109865415,
+        "wall_flux": 0.09267914592472942
+      }
+    ]
+  },
+  "scored_archives": [
+    {
+      "path": "clean__1__correction_w001_center.npz",
+      "sha256": "8b85c7c0a1d6dde21d608b5357e1c08b8cf31a33a88879e0dfa305fa2575a29c",
+      "source_path": "../fine_cv_double_500_300_results/clean__1__correction_w1_center.npz",
+      "source_sha256": "4181724151f9035a6a7ecc54a57d6e6023a446324601daa026cfcae951bb770d"
+    },
+    {
+      "path": "clean__1__correction_w001_fno_ttt.npz",
+      "sha256": "3f373e0876b2586b3f3e1cb0d58b9f8ea40f82f4a6be4120655a4974d5da0f5a",
+      "source_path": "../fine_cv_double_500_300_results/clean__1__correction_w1_fno_ttt.npz",
+      "source_sha256": "dc41a6965d8d3fbbdcaa2ba68a7336e3f98e041087bcc5654e0ef82956cb54ec"
+    },
+    {
+      "path": "clean__3__correction_w001_center.npz",
+      "sha256": "5250c9b765083d50f6fcbbe10a3a1734cf67d18cd7e88dd26eef8787af925096",
+      "source_path": "../fine_cv_double_500_300_results/clean__3__correction_w1_center.npz",
+      "source_sha256": "1d30c984f7daca491ba583f41b5300ddeff873cbbf396c0464c73d0aebdb0b25"
+    },
+    {
+      "path": "clean__3__correction_w001_fno_ttt.npz",
+      "sha256": "2a37b83b2f645542d704c39c2efac6fa5499f10efa3eecccec6347e4ef62b3c8",
+      "source_path": "../fine_cv_double_500_300_results/clean__3__correction_w1_fno_ttt.npz",
+      "source_sha256": "ed47ba69c8773fd650ac2049368eb85f64d8c0efb50684411694ac31b27715f0"
+    }
+  ]
+}

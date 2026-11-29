@@ -29,7 +29,11 @@ def statistics(y, ios, times):
     for j, io in enumerate(ios):
         mj = mask[j]
         t, c = times[j,mj], y[j,mj].astype(float)
-        assert len(t)>=2 and np.all(np.diff(t)>0)
+        if len(t)==0 or not np.all(np.diff(t)>0):
+            raise ValueError("Each selected current needs an ordered observation series")
+        if len(t)==1:
+            # Concentration is observed, but the time derivative and velocity are not.
+            continue
         slopes = np.diff(c,axis=0)/np.diff(t)[:,None]
         derivs.append(slopes.ravel())
         ct = np.vstack((slopes[0], (slopes[1:]+slopes[:-1])/2, slopes[-1]))
@@ -41,6 +45,8 @@ def statistics(y, ios, times):
             qprev = total[:,k]-cf[:,k]*v[:,k]
             v[:,k+1] = (v[:,k]-V[:,k]*(total[:,k+1]-qprev))/(1-V[:,k]*cf[:,k+1])
         result[j,mj] = (v[:,1:]+v[:,:-1])/2
+    if not derivs:
+        raise ValueError("No selected current has an observed time interval for PINN refinement")
     ends = np.max(np.where(mask,times,0.),axis=-1)
     return dict(y=np.nan_to_num(y), mask=mask, v_obs=np.nan_to_num(result), vmask=np.isfinite(result),
                 iotas=ios,tmax=max(ends),end_times=ends,times=np.where(mask,times,0.),
@@ -80,7 +86,9 @@ def make_corrections(params, stats, grid, device, hidden_widths=(32, 32, 32)):
                 pred=torch.vmap(lambda t:ls.bin_average(base,t,io,state["tmax"]))(times).cpu().numpy()
                 pv=torch.vmap(lambda t:torch.vmap(lambda x:engine.v_point(base,x,t,io,state["tmax"],state["vscale"]))(ls.XC))(times).cpu().numpy()
                 residual_c.append(st["y"][j,mask]-pred)
-                residual_v.append((st["v_obs"][j,mask]-pv)/st["vscale"])
+                measured=st["vmask"][j,mask].all(axis=-1)
+                if measured.any():
+                    residual_v.append((st["v_obs"][j,mask][measured]-pv[measured])/st["vscale"])
         base={k:engine._rebuild(v,iter([z.cpu() for z in engine._leaves(v)])) for k,v in base.items() if k!="phi"}
         scale={}
         gen=torch.Generator().manual_seed(1000+i)
@@ -98,33 +106,52 @@ def make_corrections(params, stats, grid, device, hidden_widths=(32, 32, 32)):
     return corrected
 
 
-def fit(domain,ncur,method,start,device,*,derivative_weight=None,force=False):
+def fit(domain,ncur,method,start,device,*,derivative_weight=None,force=False,corrected=False):
     slug="pinn_"+method+"_"+start
-    out=OUT if derivative_weight is None else HERE/("derivative_results" if derivative_weight else "derivative_controls")
-    out.mkdir(exist_ok=True)
+    root=HERE/"corrected_binned_pinn_results" if corrected else HERE
+    field_root=CACHE/"corrected_binned_pinn"/"variable" if corrected else CACHE
+    out=root/("results" if derivative_weight is None else "derivative_results" if derivative_weight else "derivative_controls")
+    out.mkdir(parents=True,exist_ok=True)
     stem=out/f"{domain}__{ncur}__{slug}"
     if derivative_weight is None:
-        weightsdir=CACHE/"pinn_fields"
+        weightsdir=field_root/"pinn_fields"
     else:
-        weightsdir=CACHE/("derivative_fields" if derivative_weight else "derivative_control_fields")
+        weightsdir=field_root/("derivative_fields" if derivative_weight else "derivative_control_fields")
     needs_field=(derivative_weight is not None and method=="data_first" and start=="fno_ttt"
                  and not (weightsdir/f"{domain}__{ncur}__data__0.pt").exists())
-    if stem.with_suffix(".json").exists() and not force and not needs_field: return True
-    with np.load(CACHE/"binned.npz") as a:
-        sel=np.flatnonzero(a["split"]=="test")[:8]
-        ids=a["ids"][sel]; ions=a["iota"][sel,:ncur]; picks=a["chosen"][sel,:ncur]
-        times=a["tau"][sel,:ncur]; y=a[domain][sel,:ncur]
+    provenance={}
+    if corrected:
+        if domain!="gaussian_noisy":
+            raise ValueError("Corrected observations are defined for the Gaussian domain")
+        from corrected_pinn_inputs import load_corrected
+        ids,picks,ions,times,y,provenance=load_corrected(ncur,40 if method=="fine" else 20)
+        if start=="fno_ttt":
+            from corrected_pinn_inputs import start_record
+            warm,ttt_updates,starter_sha=start_record(ids,ncur)
+            provenance=dict(provenance,initializer_sha256=starter_sha,ttt_updates_per_material=ttt_updates.tolist())
+    if stem.with_suffix(".json").exists() and stem.with_suffix(".npz").exists() and not force and not needs_field:
+        previous=json.loads(stem.with_suffix(".json").read_text())
+        if any(previous.get(k)!=v for k,v in provenance.items()):
+            raise ValueError(f"Corrected inputs changed for {stem.name}")
+        return True
+    if not corrected:
+        with np.load(CACHE/"binned.npz") as a:
+            sel=np.flatnonzero(a["split"]=="test")[:8]
+            ids=a["ids"][sel]; ions=a["iota"][sel,:ncur]; picks=a["chosen"][sel,:ncur]
+            times=a["tau"][sel,:ncur]; y=a[domain][sel,:ncur]
     theta0=np.full((len(ids),8),.5)
-    if start=="fno_ttt":
+    if start=="fno_ttt" and corrected:
+        theta0=warm
+    elif start=="fno_ttt":
         fp=next((p for p in (OUT/f"{domain}__{ncur}__fno_ttt.npz",OUT/f"{domain}__{ncur}__fno_ttt_first8.npz") if p.exists()),None)
         if fp is None: return False
         with np.load(fp) as a:
             get=dict(zip(a["ids"],a["theta"]))
             theta0=np.array([get[mid] for mid in ids]).clip(1e-5,1-1e-5)
     solver=method.startswith("solver_correction")
-    fieldfile=CACHE/f"{domain}__{ncur}__seedfield.npz"
+    fieldfile=(root/"starts" if corrected else CACHE)/f"{domain}__{ncur}__seedfield.npz"
     if solver and not fieldfile.exists(): return False
-    if method=="fine": y,times=fine_inputs(ids,picks,domain)
+    if method=="fine" and not corrected: y,times=fine_inputs(ids,picks,domain)
     grid=engine.ObsGrid(np.arange(y.shape[2]),y.shape[-1],2)
     coarse=method!="fine"
     chunk=8 if coarse else (2 if ncur==1 else 1)
@@ -147,7 +174,7 @@ def fit(domain,ncur,method,start,device,*,derivative_weight=None,force=False):
     estimates=[]
     diagnostics={key:[] for key in ("c_slope_rmse","v_slope_rmse","c_slope_rel_rmse","v_slope_rel_rmse",
                                     "rel_rmse","v_rel_rmse","steps","evals")}
-    weightsdir.mkdir(exist_ok=True)
+    weightsdir.mkdir(parents=True,exist_ok=True)
     for k in range(0,len(ids),chunk):
         sl=slice(k,min(k+chunk,len(ids))); stats=[statistics(c,io,t) for c,io,t in zip(y[sl],ions[sl],times[sl])]
         def train(th, opts, sem=stats):
@@ -156,10 +183,11 @@ def fit(domain,ncur,method,start,device,*,derivative_weight=None,force=False):
         if solver or method=="data_correction":
             # The solver seed is the original fixed forward solution. Observed slopes
             # supervise the correction only. Data-seeded bases inherit their arm's loss.
-            basedir=CACHE/"pinn_fields" if solver else weightsdir
+            basedir=field_root/"pinn_fields" if solver else weightsdir
+            basedir.mkdir(parents=True,exist_ok=True)
             wfile=basedir/f"{domain}__{ncur}__{'solver' if solver else 'data'}__{k}.pt"
             if not solver and not wfile.exists() and derivative_weight is not None:
-                if not fit(domain,ncur,"data_first",start,device,derivative_weight=derivative_weight,force=True):
+                if not fit(domain,ncur,"data_first",start,device,derivative_weight=derivative_weight,force=True,corrected=corrected):
                     return False
                 start_time=time.perf_counter()  # the checkpoint records the shared base cost
             if not wfile.exists():
@@ -205,11 +233,13 @@ def fit(domain,ncur,method,start,device,*,derivative_weight=None,force=False):
         extra.update(diagnostics)
         for key,value in extra.items():
             if not np.isfinite(value).all(): raise ValueError(f"{stem}: nonfinite {key}")
-    np.savez(stem.with_suffix(".npz"),ids=ids,theta=estimates,lo=np.nanmin(y,axis=(1,2,3)),hi=np.nanmax(y,axis=(1,2,3)),**extra)
+    tmp=stem.with_suffix(".tmp.npz")
+    np.savez(tmp,ids=ids,theta=estimates,lo=np.nanmin(y,axis=(1,2,3)),hi=np.nanmax(y,axis=(1,2,3)),**extra)
+    tmp.replace(stem.with_suffix(".npz"))
     stages={k:v for k,v in options.items() if k in ("fit_steps","fit_lbfgs_iters","warmup_steps","steps","lbfgs_iters","lr","phi_lr_mult","w")}
     md=dict(train_s=0.,test_s=wall,n_train=0,device=device,test_batch=chunk,
             description=f"Independent per-material {build} PINN; 32-unit, 3-hidden-layer fields, 2-point cell quadrature. "+
-                        ("Up to 104 valid frames and 40 bins. " if not coarse else "Up to 13 valid frames and 20 bins. ")+
+                        f"Up to {y.shape[2]} valid frames and {y.shape[3]} bins. "+
                         f"Budgeted rerun: {json.dumps(stages)}.",shared_field_fit_s=base_s)
     if start!="center": md["warm_start"]=start
     if derivative_weight is not None:
@@ -220,7 +250,13 @@ def fit(domain,ncur,method,start,device,*,derivative_weight=None,force=False):
         if method=="data_correction" or solver: md["field_source"]=wfile.relative_to(HERE).as_posix()
     if method=="data_correction": md["description"]+=" Includes a data-first PINN followed by a frozen-field correction."
     if solver: md["description"]+=" Includes forward solve, 850 Adam and 30 L-BFGS field-prefit steps, then a frozen-field correction."
-    stem.with_suffix(".json").write_text(json.dumps(md,indent=2))
+    if corrected:
+        md.update(provenance)
+        md.update(n_test=len(ids),material_ids=ids.tolist(),current_indices=picks.tolist(),
+                  observation_grid=f"{y.shape[3]}x{y.shape[2]}",initialization_grid="20x13" if start=="fno_ttt" else "")
+    tmp=stem.with_suffix(".tmp.json")
+    tmp.write_text(json.dumps(md,indent=2,allow_nan=False))
+    tmp.replace(stem.with_suffix(".json"))
     print(domain,ncur,slug,round(wall,2),"s",flush=True)
     return True
 

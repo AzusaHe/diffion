@@ -235,16 +235,17 @@ def fit_observation(mid, domain, count, start, path, z0, hidden_widths, updates,
     return True
 
 
-def aggregate(domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, materials=8):
+def aggregate(domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, materials=8, *,
+              destination=None, checkpoint_for=None, start_values=None, extra_meta=None):
     prefit_steps, joint_steps, correction_steps = STAGES_BY_UPDATES[updates]
     split = prefit_steps + joint_steps
     packs = []
     ids = material_ids(materials)
-    destination = result_directory(hidden_widths, updates, materials)
+    destination = destination or result_directory(hidden_widths, updates, materials)
     manifest = destination / "reuse_manifest.json"
     reused = json.loads(manifest.read_text())["copied_sha256"] if materials > 8 and manifest.is_file() else {}
     for row, mid in enumerate(ids):
-        path = field_file(mid, domain, count, start, hidden_widths, updates, materials)
+        path = checkpoint_for(mid) if checkpoint_for else field_file(mid, domain, count, start, hidden_widths, updates, materials)
         if not path.exists():
             return
         p = torch.load(path, weights_only=True, map_location="cpu")
@@ -253,7 +254,8 @@ def aggregate(domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, mate
         for method in METHODS:
             endpoint = updates if method == "standard" else correction_steps
             verify_networks(p[method]["shots"][endpoint]["params"], hidden_widths)
-        expected_start = np.full(8, .5) if start == "center" else starts(domain, count, materials)[row]
+        expected_start = (start_values[row] if start_values is not None else
+                          np.full(8, .5) if start == "center" else starts(domain, count, materials)[row])
         if p["id"] != mid:
             raise ValueError(f"Incorrect material in {path}")
         np.testing.assert_array_equal(p["current_indices"], cohort()["chosen"][row, :count])
@@ -287,13 +289,19 @@ def aggregate(domain, count, start, hidden_widths=BASE_WIDTHS, updates=400, mate
         stem = destination / f"{domain}__{count}__{method}_{start}"
         write_npz(stem.with_suffix(".npz"), **arr)
         stages = dict(joint=updates) if method=="standard" else dict(field_prefit=prefit_steps, joint=joint_steps, correction=correction_steps)
+        warm_steps = 150 if start=="fno_ttt" else 0
+        if extra_meta and "ttt_updates_by_id" in extra_meta:
+            recorded = extra_meta["ttt_updates_by_id"]
+            warm_steps = min(recorded) if min(recorded)==max(recorded) else f"{min(recorded)}–{max(recorded)}"
         write_json(stem.with_suffix(".json"), dict(n_test=materials, gpu=torch.cuda.get_device_name(), dtype="float32",
-                   batch_size=1, method=method,start=start, stages=stages,total_updates=updates, archived_ttt_updates=150 if start=="fno_ttt" else 0,
+                   batch_size=1, method=method,start=start, stages=stages,total_updates=updates, archived_ttt_updates=warm_steps,
                    stage1_s=float(arr["stage1_s"].sum()),stage2_s=float(arr["stage2_s"].sum()),test_s=float(arr["elapsed_s"].sum()),
-                   correction_setup_s=float(arr["correction_setup_s"].sum()), checkpoints="checkpoints", data_domain=domain, currents=count,
+                   correction_setup_s=float(arr["correction_setup_s"].sum()),
+                   checkpoints=(checkpoint_for(ids[0]).parent.relative_to(HERE).as_posix() if checkpoint_for else "checkpoints"),
+                   data_domain=domain, currents=count,
                    field_widths=[3, *hidden_widths, 1], per_field_parameters=sum(layer_counts(hidden_widths)),
                    material_logits=8, trainable_parameters=2*sum(layer_counts(hidden_widths))+8,
-                   total_nn_parameters=(2 if method=="standard" else 4)*sum(layer_counts(hidden_widths))))
+                   total_nn_parameters=(2 if method=="standard" else 4)*sum(layer_counts(hidden_widths)), **(extra_meta or {})))
 
 
 def reuse_eight(hidden_widths, updates, materials):

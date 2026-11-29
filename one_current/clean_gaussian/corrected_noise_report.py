@@ -9,11 +9,13 @@ import numpy as np
 
 if __package__:
     from . import transport290_report
+    from .corrected_binned_report import apply_binned, mark_clean_grid
     from .equal_budget_report import summary
     from .fine_df_report import build_fine_df, METHODS
     from .grid_comparison_report import GRIDS, grid_figures, model_name, result_folder, slug_for
 else:
     import transport290_report
+    from corrected_binned_report import apply_binned, mark_clean_grid
     from equal_budget_report import summary
     from fine_df_report import build_fine_df, METHODS
     from grid_comparison_report import GRIDS, grid_figures, model_name, result_folder, slug_for
@@ -316,8 +318,11 @@ def apply_corrected(root, payload, errors):
                         primary[n,slug]=summary(run,np.array(obs),{},[],payload["equal_budget"]["shared_ids"])
     clean=[dict(r, dataset_revision="original_clean") for r in original_grid["rows"] if r["domain"]=="clean"]
     pieces=sorted(clean+rows,key=lambda r:(r["domain"],r["currents"],r["family"],r["seed"],r["space_bins"]))
-    fields=list(csv.reader(io.StringIO(prior_equal_csv)))[0]
-    retained=[r for r in csv.DictReader(io.StringIO(prior_equal_csv)) if r["domain"]=="clean"]
+    # Historical accuracy addenda are headerless and follow the original equal-budget
+    # column order. Corrected PINN provenance columns are regenerated after assembly.
+    fields=next(csv.reader(io.StringIO(prior_equal_csv)))
+    fields=fields[:fields.index("ineligible_ids")+1]
+    retained=[{k:r[k] for k in fields} for r in csv.DictReader(io.StringIO(prior_equal_csv)) if r["domain"]=="clean"]
     retained.extend(r for (n,slug),r in primary.items() if slug in ("mlp","fno"))
     payload["equal_budget"]["csv"]=write_rows(retained,fields)
     old_add=list(csv.DictReader(io.StringIO(original_grid["accuracy_csv_append"]),fieldnames=fields))
@@ -349,6 +354,7 @@ def apply_corrected(root, payload, errors):
         corrected["source_inventory"]=verified
     payload["corrected_noisy"]=corrected
     transport290_report.build(root,payload,errors)
+    apply_binned(root,payload,errors)
     return corrected
 
 
@@ -366,6 +372,9 @@ def corrected_exports(payload):
             train_s=r["training"],validation_search_s=r["tuning"],stage_test_s=md["test_s"],
             pipeline_mean_s_per_material=r["per_s"],gate_status=md.get("gate_status",""),checkpoint=md.get("checkpoint",""),
             dataset_revision=REVISION if r["domain"]==DOMAIN else "original_clean"))
+        if r.get("dataset_revision")==REVISION:
+            for k in ("observation_grid","initialization_grid","result_path","input_sha256"):
+                simple[-1][k]=r[k]
     for r in payload["fine_df"]["conditions"]:
         simple.append(dict(domain=r["domain"],currents=r["currents"],method=f"grid290_{r['optimizer']}_{r['start']}",
             n_test=r["n_test"],D_median_pct=r["refined_D_median_pct"],t_median_rmse=r["refined_t_median_rmse"],
@@ -396,14 +405,40 @@ def corrected_exports(payload):
     exports["fine_df_materials.csv"]=write_rows(rows)
     if payload.get("transport290"):
         exports.update(transport290_report.exports(payload["transport290"]))
+    if payload.get("corrected_binned_pinn"):
+        binned=payload["corrected_binned_pinn"]
+        exports["corrected_binned_pinn_materials.csv"]=binned["material_csv"]
+        exports["corrected_binned_pilot_accuracy_cost.csv"]=binned["pilot_csv"]
+        pairs=[mark_clean_grid({k:v for k,v in r.items() if k not in ("cases","archive_diff","name")})
+               for r in payload["derivatives"]["conditions"]]
+        exports["derivative_accuracy_cost.csv"]=write_rows(pairs)
+        exports["derivative_fixed_field_physics.csv"]=payload["derivatives"]["physics_csv"]
+        for study in binned["pilot290_studies"]:
+            exports[study+"_accuracy_cost.csv"]=payload[study]["summary_csv"]
+            exports[study+"_materials.csv"]=payload[study]["case_csv"]
     return exports
 
 
 def add_corrected_view(root, html):
     start,end="/* BEGIN CORRECTED NOISE */","/* END CORRECTED NOISE */"
-    sources=("transport290_view.js","transport290_plots.js","corrected_noise_view.js")
+    sources=("transport290_view.js","transport290_plots.js","transport290_overview.js",
+             "corrected_binned_view.js","noise_retest_labels.js","noise_retest_status.js","corrected_noise_view.js")
     script="\n".join((start,*((root/name).read_text(encoding="utf-8") for name in sources),end))
     html=transport290_report.inject(root,html)
+    # This script predates the source-block markers. Refresh its embedded copy on
+    # portable-report updates as well as on a rebuild from the original template.
+    d_start=html.index("// Embedded in the portable HTML by report.py.")
+    d_end=html.index("const gridSpecs =",d_start)
+    html=html[:d_start]+(root/"derivative_view.js").read_text(encoding="utf-8")+"\n"+html[d_end:]
+    template=(root/"report_template.html").read_text(encoding="utf-8")
+    solver_view=(root/"fine_df_view.js").read_text(encoding="utf-8")
+    for source,first,stop in [(template,"function figure(","function showSeeds("),
+                              (template,"function refreshMaterials(){","function render(){"),
+                              (template,"function accuracyTable()","function equalBudgetDetails()"),
+                              (solver_view,"function fineOverview(","function fineAccuracy("),
+                              (solver_view,"function fineDetail(","function showFineGrid(")]:
+        i,j=html.index(first),source.index(first)
+        html=html[:i]+source[j:source.index(stop,j)]+html[html.index(stop,i):]
     if start in html:
         html=html[:html.index(start)]+script+html[html.index(end)+len(end):]
     def replace(old,new):
@@ -411,6 +446,12 @@ def add_corrected_view(root, html):
         if new in html:return
         if html.count(old)!=1:raise ValueError(f"Missing corrected-data view anchor: {old}")
         html=html.replace(old,new)
+    replace('function requestedView(){const view=location.hash.slice(1);',
+            'function requestedView(){const view=location.hash.slice(1);if(view==="cv-300"&&DB.transport290?.rows.some(r=>r.experiment==="PINN"&&r.domain===dom())){history.replaceState(null,"","#transport-290");return "transport-290";}')
+    replace('const views=new Set(Array.from(document.querySelectorAll(".tabs button"),button=>button.dataset.tab));',
+            'const oldCohortButton=document.querySelector(\'[data-tab="cv-300"]\');\n'
+            'if(oldCohortButton&&["clean","gaussian_noisy"].every(d=>DB.transport290?.rows.some(r=>r.domain===d&&r.experiment==="PINN")))oldCohortButton.hidden=true;\n'
+            'const views=new Set(Array.from(document.querySelectorAll(".tabs button"),button=>button.dataset.tab));')
     replace('<option value="gaussian_noisy">Gaussian noise</option>',
             '<option value="gaussian_noisy">Gaussian noise · corrected</option>')
     replace('<div id="content"></div>', '<aside id="revisionNotice" class="summary" aria-live="polite"></aside><div id="content"></div>')
@@ -420,6 +461,20 @@ def add_corrected_view(root, html):
     replace('pipeline_s_including_mean_init,evaluations,status"];','pipeline_s_including_mean_init,evaluations,status,dataset_revision,initialization_grid"];')
     replace('e,fine.stops[stop]].join(",")', 'e,fine.stops[stop],r.dataset_revision,r.initialization_grid].join(",")')
     replace('let h=title("Property accuracy versus inference cost")','if(revisionCorrected())revisionSolverPoints(points,idx);\nlet h=title("Property accuracy versus inference cost")')
+    legacy="if(!family||family===groupNames[2])h+=cv300Accuracy()+cvAccuracy();"
+    clean="if(!family||family===groupNames[2])h+=cvAccuracy();"
+    if "h+=transportAccuracy();\n"+clean not in html:
+        replace(legacy if legacy in html else clean,"h+=transportAccuracy();\n"+clean)
+    html=html.replace("The selected cohort exceeds the number of PINN fits.",
+                      "The earlier eight-material PINN study does not cover the selected cohort.")
+    old_prep="<h3>Shared data preparation</h3><p>The paired index and 13 × 20 arrays took "
+    if old_prep in html:
+        start_prep=html.index(old_prep)
+        end_prep=html.index('<button class="export"',start_prep)
+        html=(html[:start_prep]+'<h3>Data preparation</h3><p>Inference timings use prepared inputs. '
+              'Clean 48-keyframe CNN preparation took \'+ms(DB.cnn_prep.clean)+\'. For the input sources, '
+              'current selection and valid observation times at each grid, see <a href="#protocol">Data and scoring</a>.</p>'
+              +html[end_prep:])
     replace('if(revisionCorrected())revisionSolverPoints(points,idx);','transportPoints(points,idx);\nif(revisionCorrected())revisionSolverPoints(points,idx);')
     replace("function finePlot(){", "function finePlot(){if(revisionCorrected()&&DB.corrected_noisy.derivative_free_current_counts.length===1)return revisionSingleCountPlot();")
     if start not in html:replace("function groupTable(", script+"\nfunction groupTable(")
