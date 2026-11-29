@@ -1,0 +1,42 @@
+{
+  "grid": [
+    290,
+    151
+  ],
+  "domains": {
+    "clean": {
+      "archive": "cache/binned_290x151.npz",
+      "field": "clean",
+      "archive_sha256": "4d8e270962a5f3517fd2a4049c76744508a46eca8a6651ab88ed3d190cce6ef7",
+      "dataset_revision": "original_clean"
+    },
+    "gaussian_noisy": {
+      "archive": "cache/corrected_noisy_supervised/290x151/inputs.npz",
+      "field": "gaussian_noisy",
+      "archive_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+      "dataset_revision": "corrected_grid_native_v1"
+    }
+  },
+  "material_index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "full_test": 389,
+  "matched_pinn_test": 300,
+  "source_training_materials": 1402,
+  "source_validation_materials": 156,
+  "currents": "Index slot 0 or slots 0, 1, 2; identical in both domains.",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "evaluation": "Frozen validation-selected weights, no target adaptation. Apply the source-training RMS to features from the target field, its validity mask and its dimensionless observation times.",
+  "score": "Median of material-specific D relative L2 (%) and t+ RMSE at 301 points on the target-domain observed interval intersected with [0,2].",
+  "controls": "Held-out IDs and observed bounds exactly match the source archives; all in-domain coefficient predictions checked at absolute tolerance 5e-5.",
+  "timing": "Mean of ten synchronized passes on the 389 held-out feature tensors, batches of 128 after a 32-material warmup; feature preparation and original training recorded separately.",
+  "torch_version": "2.1.0",
+  "device": "NVIDIA GeForce RTX 4090",
+  "test_batch": 128,
+  "repeats": 10,
+  "tf32": false,
+  "summary_sha256": "b048f8341f6d297c94b1a89b7b8a7ef403d499c8dfbcedccf1ffbd253f51c535",
+  "materials_sha256": "598d6f0e6c1f7c78e969967fc1274a5a4bcc3a119408bb062df9fcffd4ada992"
+}

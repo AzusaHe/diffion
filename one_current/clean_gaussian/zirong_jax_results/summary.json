@@ -1,0 +1,216 @@
+{
+  "branch": "Zirong-JAX",
+  "commit": "58673c07d603b1d4265c7ddd998f875964513e69",
+  "source_url": "https://github.com/AzusaHe/diffion/tree/58673c07d603b1d4265c7ddd998f875964513e69",
+  "rows": [
+    {
+      "protocol": "single_start",
+      "domain": "clean",
+      "currents": 1,
+      "start": "Center",
+      "n": 255,
+      "scope": "benchmark_subset",
+      "window": "Own clean observed range",
+      "D_median_pct": 0.019560246813082795,
+      "D_mean_pct": 0.08130605934392786,
+      "t_median_rmse": 0.00013610026405198877,
+      "t_mean_rmse": 0.000575386939836442,
+      "seconds_mean": 176.4321244827438,
+      "median_evaluations": 145.0,
+      "evals_mean": 140.65882352941176,
+      "median_observed_c_span": 1.2481160163879395,
+      "evals_note": "L-BFGS-B objective and gradient calls",
+      "starting_errors": [
+        {
+          "label": "Center",
+          "d": 41.65169464653631,
+          "t": 0.17048265117449624
+        }
+      ],
+      "iteration_cap_count": 74,
+      "compile_s_mean": 5.300595089720674
+    },
+    {
+      "protocol": "single_start",
+      "domain": "clean",
+      "currents": 1,
+      "start": "FNO",
+      "n": 255,
+      "scope": "benchmark_subset",
+      "window": "Own clean observed range",
+      "D_median_pct": 0.01872728342161886,
+      "D_mean_pct": 0.05178294545264837,
+      "t_median_rmse": 0.00013284700846101686,
+      "t_mean_rmse": 0.00033737396152240745,
+      "seconds_mean": 174.4125422853839,
+      "median_evaluations": 137.0,
+      "evals_mean": 133.88235294117646,
+      "median_observed_c_span": 1.2481160163879395,
+      "evals_note": "L-BFGS-B objective and gradient calls",
+      "starting_errors": [
+        {
+          "label": "FNO",
+          "d": 9.498635721340731,
+          "t": 0.06656537862257064
+        }
+      ],
+      "iteration_cap_count": 62,
+      "compile_s_mean": 5.5070653738115585
+    },
+    {
+      "protocol": "single_start",
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "FNO",
+      "n": 300,
+      "scope": "benchmark300",
+      "window": "Own noisy observed range",
+      "D_median_pct": 0.3123970697788492,
+      "D_mean_pct": 0.40963986364461197,
+      "t_median_rmse": 0.001968858314441267,
+      "t_mean_rmse": 0.003216456374560171,
+      "seconds_mean": 147.7814888672997,
+      "median_evaluations": 125.0,
+      "evals_mean": 122.36666666666666,
+      "median_observed_c_span": 1.2241175174713135,
+      "evals_note": "L-BFGS-B objective and gradient calls",
+      "starting_errors": [
+        {
+          "label": "FNO",
+          "d": 9.422497668873152,
+          "t": 0.0660381205012534
+        }
+      ],
+      "iteration_cap_count": 38,
+      "compile_s_mean": 5.354143447073147
+    },
+    {
+      "protocol": "multistart",
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "Center + two random starts",
+      "n": 300,
+      "scope": "benchmark300",
+      "window": "Own noisy observed range",
+      "D_median_pct": 0.3338915507360025,
+      "D_mean_pct": 0.5961665953657402,
+      "t_median_rmse": 0.0020344236111102323,
+      "t_mean_rmse": 0.004765207083171264,
+      "seconds_mean": 51.459132267634075,
+      "median_evaluations": 326.0,
+      "evals_mean": 314.3933333333333,
+      "median_observed_c_span": 1.2241175174713135,
+      "evals_note": "Total objective and gradient calls across all three starts",
+      "starting_errors": [
+        {
+          "label": "Center",
+          "d": 42.311868421629654,
+          "t": 0.1705502111218957
+        },
+        {
+          "label": "Random 1",
+          "d": 61.3287908294983,
+          "t": 0.2431848014834356
+        },
+        {
+          "label": "Random 2",
+          "d": 35.83658574314464,
+          "t": 0.18651381798455416
+        }
+      ]
+    },
+    {
+      "protocol": "multistart",
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "Center + two random starts",
+      "n": 389,
+      "scope": "archive389",
+      "window": "Own noisy observed range",
+      "D_median_pct": 0.33529864659330383,
+      "D_mean_pct": 0.5844430421657474,
+      "t_median_rmse": 0.0020375085710255367,
+      "t_mean_rmse": 0.004526624853986096,
+      "seconds_mean": 53.007442105398695,
+      "median_evaluations": 322.0,
+      "evals_mean": 310.3624678663239,
+      "median_observed_c_span": 1.1117675304412842,
+      "evals_note": "Total objective and gradient calls across all three starts",
+      "starting_errors": [
+        {
+          "label": "Center",
+          "d": 42.68612123194038,
+          "t": 0.1705255158462361
+        },
+        {
+          "label": "Random 1",
+          "d": 61.40731412687298,
+          "t": 0.22995687632793463
+        },
+        {
+          "label": "Random 2",
+          "d": 35.739456143797824,
+          "t": 0.18272692686603428
+        }
+      ]
+    },
+    {
+      "protocol": "multistart",
+      "domain": "gaussian_noisy",
+      "currents": 1,
+      "start": "Center + two random starts",
+      "n": 344,
+      "scope": "archive344",
+      "window": "Clean observed range",
+      "D_median_pct": 0.32466197877403435,
+      "D_mean_pct": 0.5730129314482557,
+      "t_median_rmse": 0.001992834970511708,
+      "t_mean_rmse": 0.004453168568158918,
+      "seconds_mean": 53.18848475744558,
+      "median_evaluations": 321.0,
+      "evals_mean": 309.8343023255814,
+      "median_observed_c_span": 1.12174391746521,
+      "evals_note": "Total objective and gradient calls across all three starts",
+      "starting_errors": [
+        {
+          "label": "Center",
+          "d": 42.28533530378894,
+          "t": 0.17047464696651032
+        },
+        {
+          "label": "Random 1",
+          "d": 61.29346639673828,
+          "t": 0.22748553066255206
+        },
+        {
+          "label": "Random 2",
+          "d": 35.71469299547087,
+          "t": 0.18404143291615682
+        }
+      ]
+    }
+  ],
+  "protocols": [
+    {
+      "id": "single_start",
+      "title": "Single-start L-BFGS-B",
+      "settings": "580 finite-volume cells, 16 Crank–Nicolson substeps per frame and one start. L-BFGS-B allows 150 iterations and 220 function evaluations.",
+      "timing_note": "Mean CPU seconds per material include JIT warmup and fitting. The worker timer starts after the initial coefficients are available.",
+      "noise_note": "The noisy fit uses the supplied corrected 290 × 151 observations. Its FNO predictions and observed bounds match the local corrected-data checkpoint and test archive to numerical precision.",
+      "source_url": "https://github.com/AzusaHe/diffion/tree/58673c07d603b1d4265c7ddd998f875964513e69/fno"
+    },
+    {
+      "id": "multistart",
+      "title": "Three-start L-BFGS-B",
+      "settings": "290 finite-volume cells, four Crank–Nicolson substeps per frame and four Rannacher half steps. The optimizer tries the center and two fixed random starts with up to 300 iterations per start and keeps the lowest concentration misfit.",
+      "timing_note": "Mean CPU seconds per material include all three fits and JIT compilation as incurred. Evaluation counts also cover all three fits.",
+      "noise_note": "The branch assembled its noisy observations from the corrected 290_151_noised folder. All 389 selected currents and ground-truth coefficients agree with the local benchmark, and rescoring on the corrected observed bounds reproduces every published material score.",
+      "source_url": "https://github.com/AzusaHe/diffion/tree/58673c07d603b1d4265c7ddd998f875964513e69/one_current/clean_gaussian/diffsolver_jax_lbfgsb__noisy389__290x151_1current__init_center_2random"
+    }
+  ],
+  "notes": [
+    "Each fit uses one selected current and 290 × 151 observations. No three-current fit is present in either branch archive.",
+    "The branch had clean observations for 255 of the first 300 test materials. Both clean single-start fits use those same 255 IDs.",
+    "The 300-material multistart row is recomputed from the 389 noisy fits. The 344-material statistic scores a subset of those same noisy fits over each material’s clean observed range."
+  ]
+}
