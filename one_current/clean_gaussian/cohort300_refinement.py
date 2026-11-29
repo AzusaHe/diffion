@@ -146,6 +146,20 @@ class NumericalFit:
     mean_calls: float | None = None
     converged: int | None = None
     chart_start: str = ""
+    budget: str = ""
+    device: str = "CPU solver"
+    shared_seconds: float | None = None
+    setup_seconds: float | None = None
+    timing_scope: str = ""
+
+
+def derivative_free_budget(limit):
+    return f"Up to {limit} objective calls or 300 s per material. Stops at concentration RMSE ≤ 10⁻⁴ M or optimizer termination."
+
+
+def numerical_timing_scope(start):
+    stages = "CPU optimization" if start == "center" else "Learned initialization plus CPU optimization"
+    return f"{stages}. Worker compilation and data preparation are excluded."
 
 
 def derivative_free_fits(study, expected):
@@ -171,7 +185,11 @@ def derivative_free_fits(study, expected):
                            r["median_evaluations"], r["pipeline_s_per_material"],
                            f"{r['solver_cells']} cells · {r['evaluation_limit']} calls",
                            [dict(label=STARTS[start], d=d0, t=t0)],
-                           start_grid=r["initialization_grid"].replace("x", " × "))
+                           start_grid=r["initialization_grid"].replace("x", " × "),
+                           mean_calls=mean(fit[4] for fit in fits),
+                           budget=derivative_free_budget(r["evaluation_limit"]),
+                           shared_seconds=r["shared_prior_training_s"], setup_seconds=r["prior_validation_search_s"],
+                           timing_scope=numerical_timing_scope(start))
 
 
 def coarse_fits(db, expected):
@@ -195,25 +213,49 @@ def coarse_fits(db, expected):
             theta0 = np.clip(np.asarray([o[5:] for o in parent]), 1e-6, 1 - 1e-6)
         d0, t0 = errors(theta0, truth, [o[3] for o in obs], [o[4] for o in obs])
         name = "Complex-step L-BFGS-B" if method == "lbfgs" else SOLVERS[method]
+        # The HTML stores the median. The companion fit archive also records every call count.
+        mean_calls = None
+        archive = HERE / "results" / f"clean__{r['count']}__{r['slug']}.npz"
+        if archive.is_file():
+            with np.load(archive, allow_pickle=False) as data:
+                if list(data["ids"]) != list(expected) or not isclose(median(data["evals"]), r["meta"]["median_evals"]):
+                    raise ValueError(f"Coarse numerical call counts disagree with {archive.name}")
+                mean_calls = float(np.mean(data["evals"]))
+        budget = ("Up to 150 iterations or 220 value/gradient calls. ftol = 10⁻¹¹, gtol = 10⁻⁵, 20 line-search steps."
+                  if method == "lbfgs" else derivative_free_budget(35 if method == "bo" else 500))
         yield NumericalFit("20 × 13", "clean", name, STARTS[start], r["count"], d, t,
                            r["meta"]["median_evals"], r["per_s"], f"40 cells · {r['meta']['budget']}",
                            [dict(label=STARTS[start], d=float(np.median(d0)), t=float(np.median(t0)))],
-                           start_grid="20 × 13" if start != "center" else "")
+                           start_grid="20 × 13" if start != "center" else "", mean_calls=mean_calls, budget=budget,
+                           shared_seconds=r["training"], setup_seconds=r["tuning"], timing_scope=numerical_timing_scope(start))
 
 
 def local_jax_fits(study):
+    calls = defaultdict(list)
+    if study.get("materials_gz"):
+        records = gzip.decompress(base64.b64decode(study["materials_gz"])).decode("utf-8")
+        for case in csv.DictReader(io.StringIO(records)):
+            calls[case["domain"], int(case["currents"]), case["start"]].append(int(case["evaluations"]))
     for r in study.get("rows", []):
         if r["n_test"] != 300 or r["subsets"]["300"]["n"] != 300:
             raise ValueError("Incomplete local JAX condition")
+        evaluations = calls.get((r["domain"], r["currents"], r["start"]))
+        if calls and (not evaluations or len(evaluations) != 300 or median(evaluations) != r["median_evaluations"]):
+            raise ValueError("Local JAX function-call counts disagree with the condition summary")
         yield NumericalFit("290 × 151", r["domain"], "Local JAX L-BFGS-B", STARTS[r["start"]], r["currents"],
                            r["D_median_pct"], r["t_median_rmse"], r["median_evaluations"],
                            r["mean_fit_s"] + r["mean_FNO_inference_s"],
                            "580 cells · 16 substeps · 500 iterations",
                            [dict(label=STARTS[r["start"]], d=r["initial_D_median_pct"], t=r["initial_t_median_rmse"])],
-                           start_grid="290 × 151" if r["start"] == "fno" else "", converged=r["converged"])
+                           start_grid="290 × 151" if r["start"] == "fno" else "", converged=r["converged"],
+                           mean_calls=mean(evaluations) if evaluations else None,
+                           budget="Up to 500 iterations, 2,000 value/gradient calls or 600 s per material. ftol = 10⁻¹², gtol = 10⁻⁹.",
+                           device=study.get("protocol", {}).get("device", "CPU solver"),
+                           shared_seconds=r.get("shared_training_s", 0. if r["start"] == "center" else None), setup_seconds=0.,
+                           timing_scope=numerical_timing_scope(r["start"]))
 
 
-def archived_jax_fits(study):
+def archived_jax_fits(study, native_prior_seconds):
     if any("starting_errors" not in r for r in study.get("rows", [])):
         # Older full HTMLs embed the same imported archive without baseline statistics.
         stored = json.loads((HERE / "zirong_jax_results/summary.json").read_text(encoding="utf-8"))
@@ -231,30 +273,48 @@ def archived_jax_fits(study):
         labels = ["Center", "Random 1", "Random 2"] if multi else [r["start"]]
         if [p["label"] for p in r["starting_errors"]] != labels:
             raise ValueError("Unexpected starting vectors in the branch JAX archive")
-        protocol = ("290 cells · 4 substeps · 3 × 300 iterations" if multi else
+        protocol = ("290 cells · 4 substeps + 4 Rannacher half-steps · 3 × 300 iterations" if multi else
                     "580 cells · 16 substeps · 150 iterations")
         chart_start = "Best of 3 · 290 cells" if multi else f"{r['start']} · 580 cells"
         yield NumericalFit("290 × 151", r["domain"], "JAX L-BFGS-B", r["start"], r["currents"],
                            r["D_median_pct"], r["t_median_rmse"], r["median_evaluations"], r["seconds_mean"],
                            protocol, r["starting_errors"], start_grid="290 × 151" if r["start"] == "FNO" else "",
                            timed_stages="JIT + three fits" if multi else "JIT + fit", mean_calls=r["evals_mean"],
-                           chart_start=chart_start)
+                           chart_start=chart_start, device="One CPU core" if multi else "10-core Mac CPU · one core per fit",
+                           budget=("Three starts, up to 300 iterations each. ftol = 10⁻¹⁵, gtol = 10⁻¹¹. Retain the lowest misfit."
+                                   if multi else "Up to 150 iterations or 220 value/gradient calls. ftol = 10⁻¹¹, gtol = 10⁻⁵, 20 line-search steps."),
+                           shared_seconds=0. if multi else native_prior_seconds.get((r["domain"], r["currents"])), setup_seconds=0.,
+                           timing_scope=("All three fits and JIT compilation as incurred." if multi else
+                                         "Worker JIT warmup and optimization. FNO inference took place before this timer."))
 
 
 def numerical_section(db, expected):
     branch = db.get("zirong_jax290")
     if branch is None:
         branch = json.loads((HERE / "zirong_jax_results/summary.json").read_text(encoding="utf-8"))
-    fits = [*derivative_free_fits(db["fine_df"], expected), *coarse_fits(db, expected),
-            *archived_jax_fits(branch), *local_jax_fits(db.get("jax290", {}))]
+    fine_fits = list(derivative_free_fits(db["fine_df"], expected))
+    # The imported one-current FNO starting vectors match the native corrected-data checkpoint.
+    native_prior_seconds = {(fit.domain, fit.currents): fit.shared_seconds for fit in fine_fits
+                            if fit.start == "FNO" and fit.start_grid == "290 × 151"}
+    fits = [*fine_fits, *coarse_fits(db, expected),
+            *archived_jax_fits(branch, native_prior_seconds), *local_jax_fits(db.get("jax290", {}))]
     groups = defaultdict(list)
     rows = []
+    cost_rows = []
     for fit in fits:
         extra_starts = fit.grid == "290 × 151" and fit.start in ("FNO + TTT", "MLP", "MLP + TTT")
         key = (fit.grid, fit.domain, extra_starts)
         group = {"Bayesian optimization": "Bayesian opt.", "Complex-step L-BFGS-B": "L-BFGS-B · CS"}.get(fit.method, fit.method)
         groups[key].append((group, fit.chart_start or fit.start, fit.currents, fit.d, fit.t, fit.starting_errors))
         start = fit.start + (f" · {fit.start_grid}" if fit.start_grid else "")
+        calls = f"Median {fit.median_calls:g}"
+        if fit.mean_calls is not None:
+            calls += f" · mean {fit.mean_calls:.1f}"
+        cost_rows.append(dict(family="Numerical methods", method=fit.method, domain=DOMAINS[fit.domain],
+                              grid=fit.grid, currents=fit.currents, condition=f"{start} · {fit.protocol.rsplit(' · ', 1)[0]}",
+                              budget=fit.budget, device=fit.device, seconds=fit.seconds, sd=None, d_error=fit.d, t_error=fit.t,
+                              shared_s=fit.shared_seconds, shared_sd=None, setup_s=fit.setup_seconds, setup_sd=None,
+                              timed=fit.timing_scope, n=300, calls=calls))
         scored_starts = [(p["label"], curve_scores(p["d"], p["t"])) for p in fit.starting_errors]
         before = scored_starts[0][1] if len(scored_starts) == 1 else [
             " / ".join(f"{label} {values[i]}" for label, values in scored_starts) for i in (0, 1)]
@@ -302,7 +362,7 @@ def numerical_section(db, expected):
     return dict(id="numerical-methods", title="Numerical methods", columns=columns,
                 intro="Compare differentiable L-BFGS-B and derivative-free Nelder–Mead, CMA-ES and Bayesian optimization on the same observation grid and test cohort. Each plot shows the available starts and current counts for its selected observations.",
                 rows=sorted(rows, key=lambda row: (row[0] != "290 × 151", row[1] == "Clean", row[2], row[3], row[4])),
-                cards=cards, notes=notes, links=links)
+                cards=cards, notes=notes, links=links, cost_rows=cost_rows)
 
 
 def sections(db, archived=None):

@@ -14,9 +14,11 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullLocator
 
 if __package__:
-    from . import cohort300_models, cohort300_refinement, cohort300_pinn_plots
+    from . import cohort300_cost, cohort300_models, cohort300_pinn_cost, cohort300_pinn_plots, cohort300_refinement
 else:
+    import cohort300_cost
     import cohort300_models
+    import cohort300_pinn_cost
     import cohort300_refinement
     import cohort300_pinn_plots
 
@@ -361,11 +363,15 @@ def build(source, output):
                                                      shared_scale=section["id"] in {"pinn290", "pinn20"},
                                                      numerical=section["id"] == "numerical-methods")
     sections = model_sections + refinement_sections
+    numerical = next(section for section in refinement_sections if section["id"] == "numerical-methods")
+    costs = [row for section in model_sections for row in section["cost_rows"]]
+    costs.extend(cohort300_pinn_cost.pinn_cost_rows(db, expected, archived))
+    costs.extend(numerical["cost_rows"])
     ids = [section["id"] for section in sections]
-    if "transfer" not in ids or len(set(ids + ["overview", "methods"])) != len(ids)+2:
+    if "transfer" not in ids or len(set(ids + ["overview", "cost", "methods"])) != len(ids)+3:
         raise ValueError("Invalid result navigation")
     nav = []
-    groups = (("Report", [("overview", "Overview")]),
+    groups = (("Report", [("overview", "Overview"), ("cost", "Computation cost")]),
               ("Inverse models", [(s["id"], s["title"]) for s in model_sections]),
               ("Refinement", [(s["id"], s["title"]) for s in refinement_sections]),
               ("Reference", [("methods", "Methods and scoring")]))
@@ -374,7 +380,8 @@ def build(source, output):
         nav.append(f'<div class="nav-group"><span>{escape(label)}</span>{links}</div>')
     options = "".join(f'<option value="{escape(key)}">{escape(name)}</option>'
                       for _, items in groups for key, name in items)
-    content = overview(model_sections, refinement_sections) + "".join(result_panel(s) for s in sections) + methods(db)
+    content = (overview(model_sections, refinement_sections) + cohort300_cost.cost_view(costs)
+               + "".join(result_panel(s) for s in sections) + methods(db))
     template = (HERE / "cohort300_template.html").read_text(encoding="utf-8")
     for token, replacement in [("__NAV__", "".join(nav)), ("__OPTIONS__", options), ("__CONTENT__", content)]:
         if template.count(token) != 1:
@@ -384,7 +391,7 @@ def build(source, output):
     temp = output.with_suffix(".building.html")
     temp.write_text(template, encoding="utf-8")
     temp.replace(output)
-    print(output, "·", sum(len(s["rows"]) for s in sections), "aggregate table rows")
+    print(output, "·", sum(len(s["rows"]) for s in sections), "accuracy rows ·", len(costs), "timing rows")
 
 
 if __name__ == "__main__":

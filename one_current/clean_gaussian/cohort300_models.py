@@ -42,6 +42,41 @@ def add_plot_scores(series, group, label, count, diffusivity, transference):
     item["values"][count] = {"d": repeat_estimate(diffusivity), "t": repeat_estimate(transference)}
 
 
+def learned_cost(method, grid, domain, currents, condition, budget, device, timed,
+                 seconds, training, diffusivity, transference, tuning=None):
+    per_material, sd = repeat_estimate(seconds)
+    shared_s, shared_sd = repeat_estimate(training)
+    d_error, d_error_sd = repeat_estimate(diffusivity)
+    t_error, t_error_sd = repeat_estimate(transference)
+    row = dict(family="Test-time training" if tuning is not None else "Inverse models",
+               method=method, grid=grid, domain=DOMAINS[domain], currents=currents,
+               condition=condition, budget=budget, device=device, timed=timed, n=300,
+               seconds=per_material, sd=sd, shared_s=shared_s, shared_sd=shared_sd,
+               d_error=d_error, t_error=t_error, d_error_sd=d_error_sd, t_error_sd=t_error_sd)
+    if tuning is not None:
+        row["setup_s"], row["setup_sd"] = repeat_estimate(tuning)
+    return row
+
+
+def training_budget(meta):
+    # The original coarse experiment records only epochs in its result JSON.
+    # Its trainer uses the same effective batch of 64 as the later archives.
+    batch = meta.get("batch_size", 64)
+    batches = (meta["n_train"] + batch - 1) // batch
+    return (f'{meta["epochs"]} shared epochs of AdamW ({meta["epochs"] * batches:,} updates, '
+            f'batch {batch}, {meta["n_train"]:,} training materials)')
+
+
+def ttt_budget(parent, meta):
+    return (f'{training_budget(parent)}. {meta["ttt_steps"]} AdamW updates per test material. '
+            f'Three rates tested on 100 validation materials. Selected LR {meta["ttt_lr"]:g}.')
+
+
+def forward_timer(n, batch, repeats):
+    return (f"Forward inference on {n} held-out materials, batch {batch}. "
+            f"Mean of {repeats} passes after warm-up. Feature preparation excluded.")
+
+
 def transfer(db):
     # The signed archive loader pairs current selections and IDs and rechecks
     # the published 300-material medians against the individual predictions.
@@ -52,7 +87,8 @@ def transfer(db):
         raise ValueError("The source report and transfer archives disagree")
     records = {(r["architecture"], r["train_domain"], r["test_domain"], r["currents"], r["seed"]): r
                for r in study["rows"] if r["n_test"] == 300}
-    rows, series = [], {}
+    rows, series, costs = [], {}, []
+    protocol = study["protocol"]
     for model, test, train, count in product(MODELS, DOMAINS, DOMAINS, (1, 3)):
         fits = [records[model, train, test, count, k] for k in range(3)]
         d = [r["D_median_pct"] for r in fits]
@@ -63,10 +99,17 @@ def transfer(db):
                      repeat_stats(d, 2), repeat_stats(t, 5),
                      repeat_stats((r["train_s"] for r in fits), 1),
                      repeat_stats((1000*r["inference_s_per_material"] for r in fits), 3)])
+        source = reference_stem(ROOT, train, count, model, 0).with_suffix(".json")
+        meta = json.loads(source.read_text(encoding="utf-8"))
+        costs.append(learned_cost(
+            MODELS[model], "290 × 151", test, count, f"Trained on {DOMAINS[train]}. Standard inputs.",
+            f"{training_budget(meta)}. Frozen inference.", protocol["device"],
+            forward_timer(protocol["full_test"], protocol["test_batch"], protocol["repeats"]),
+            (r["inference_s_per_material"] for r in fits), (r["train_s"] for r in fits), d, t))
     return dict(id="transfer", title="Clean and noisy transfer",
                 intro="Each 290 × 151 model used its original training-domain normalization and frozen weights. Compare the two training domains at a fixed test domain and current count.",
                 columns=["Model", "Trained on", "Tested on", "Currents", "D error (%)", "t₊ RMSE",
-                         "Training (s)", "Inference (ms/material)"], rows=rows, plot_series=list(series.values()),
+                         "Training (s)", "Inference (ms/material)"], rows=rows, plot_series=list(series.values()), cost_rows=costs,
                 notes=["Each row combines three independent trainings. Batched inference times come from the original 389-material timing pass and exclude feature preparation."])
 
 
@@ -79,8 +122,10 @@ def archive_fit(stem, cohort, domain):
         np.testing.assert_array_equal(data["ids"][:300], ids)
         scores = errors(data["theta"][:300], truth, data["lo"][:300], data["hi"][:300])
         total = len(data["ids"])
+    if meta["n_test"] != total:
+        raise ValueError(f"Prediction count differs from timing denominator in {stem}")
     return dict(d=float(np.median(scores[0])), t=float(np.median(scores[1])),
-                train=meta["train_s"], ms=1000*meta["test_s"]/total)
+                train=meta["train_s"], ms=1000*meta["test_s"]/total, meta=meta)
 
 
 def accuracy_cost(fits):
@@ -91,6 +136,7 @@ def accuracy_cost(fits):
 def native_changes(db, cohort):
     derivative_rows, adaptation_rows = [], []
     derivative_series, adaptation_series = {}, {}
+    derivative_costs, adaptation_costs = [], []
     native = db["transport290"]["rows"]
     for model, domain, count in product(MODELS, DOMAINS, (1, 3)):
         plot_group = f"{MODELS[model]} · {PLOT_DOMAINS[domain]}"
@@ -113,6 +159,15 @@ def native_changes(db, cohort):
             derivative_rows.append([DOMAINS[domain], MODELS[model], str(count), label, *accuracy_cost(fits)])
             add_plot_scores(derivative_series, plot_group, f"{plot_group} · {plot_label}", count,
                             (r["d"] for r in fits), (r["t"] for r in fits))
+        # The transfer section already lists the in-domain standard checkpoints.
+        meta = augmented[0]["meta"]
+        derivative_costs.append(learned_cost(
+            f"{MODELS[model]} with derivative inputs", "290 × 151", domain, count,
+            f"Trained on {DOMAINS[domain]}. Adds cₜ, cₓ, cₓₓ and vₓ per current.",
+            f"{training_budget(meta)}. Frozen inference.", meta["device"],
+            forward_timer(meta["n_test"], meta["test_batch"], meta["test_repeats"]),
+            (r["meta"]["test_s"]/r["meta"]["n_test"] for r in augmented), (r["train"] for r in augmented),
+            (r["d"] for r in augmented), (r["t"] for r in augmented)))
         for row in matching:
             if row["experiment"] != "TTT":
                 continue
@@ -128,22 +183,31 @@ def native_changes(db, cohort):
                                     f'{before["d"]:.2f}', f'{after["d"]:.2f}', f'{before["t"]:.5f}',
                                     f'{after["t"]:.5f}', f'{s["residual_before"]:.4f}', f'{s["residual_after"]:.4f}',
                                     f'{after["ms"]/1000:.3f}'])
+            meta = after["meta"]
+            adaptation_costs.append(learned_cost(
+                f"{MODELS[model]} + TTT", "290 × 151", domain, count,
+                f"Trained on {DOMAINS[domain]}. Each material adapts its own copy on the conservation residual.",
+                ttt_budget(before["meta"], meta), meta["device"],
+                f'Adaptation on {meta["n_test"]} held-out materials, batch {meta["test_batch"]}. '
+                f'Preparation and the initial prediction were timed separately '
+                f'({1000*meta["test_preprocessing_s"]/meta["n_test"]:.2f} ms/material combined).',
+                [meta["test_s"]/meta["n_test"]], [meta["train_s"]], [after["d"]], [after["t"]], [meta["tune_s"]]))
     return [dict(id="derivative-inputs", title="Derivative inputs",
                  intro="The augmented inverse model receives four extra features per current (cₜ, cₓ, cₓₓ and vₓ). Compare it with the standard model trained and tested on the same 290 × 151 observations.",
                  columns=["Observations", "Model", "Currents", "Inputs", "D error (%)", "t₊ RMSE",
                           "Training (s)", "Inference (ms/material)"], rows=derivative_rows,
-                 plot_series=list(derivative_series.values()),
+                 plot_series=list(derivative_series.values()), cost_rows=derivative_costs,
                  notes=["Each row combines three independent trainings. Both inference timings use the matched batched protocol on the full held-out set."]),
             dict(id="adaptation", title="Test-time training",
                  intro="Each comparison starts from one trained 290 × 151 model. A separate copy adapts to each test material with 150 updates on its conservation residual.",
                  columns=["Observations", "Model", "Currents", "D before (%)", "D after (%)",
                           "t₊ before", "t₊ after", "Residual before", "Residual after", "TTT (s/material)"],
-                 rows=adaptation_rows, plot_series=list(adaptation_series.values()),
+                 rows=adaptation_rows, plot_series=list(adaptation_series.values()), cost_rows=adaptation_costs,
                  notes=["Each entry uses one paired training run. Residuals and property errors are medians over the matched cohort. Adaptation time is the published mean per material from the full evaluation. Clean CNN-MLP adaptation has no published 290 × 151 result."])]
 
 
 def earlier_models(db, cohort):
-    rows = []
+    rows, costs = [], []
     names = {"fno": "FNO", "mlp": "Dense MLP", "fno_ttt": "FNO + TTT", "mlp_ttt": "Dense MLP + TTT",
              "cnn": "Native CNN"}
     for domain, method, count in product(DOMAINS, names, (1, 3)):
@@ -162,10 +226,32 @@ def earlier_models(db, cohort):
         np.testing.assert_array_equal([r[0] for r in observation_rows], cohort[0])
         np.testing.assert_allclose(np.median([r[1:3] for r in observation_rows],axis=0),[fits[0]["d"],fits[0]["t"]])
         rows.append([DOMAINS[domain], names[method], str(count), str(repeats), *accuracy_cost(fits)])
+        meta = fits[0]["meta"]
+        grid = "20 × 13"
+        condition = f"Trained on {DOMAINS[domain]}. Standard inputs."
+        budget = f"{training_budget(meta)}. Frozen inference."
+        tuning = None
+        if method.endswith("_ttt"):
+            condition = f"Trained on {DOMAINS[domain]}. Independent adaptation on the conservation residual."
+            budget = ttt_budget(meta, meta)
+            timed = (f'Adaptation on {meta["n_test"]} held-out materials, batch {meta["test_batch"]}. '
+                     'Features were prepared before timing. All three fits reused one validation rate search.')
+            tuning = [meta["tune_s"]]
+        elif method == "cnn":
+            grid = "1,160 × 48"
+            condition = f"Trained on {DOMAINS[domain]}. Native concentration with 48 change-aware keyframes."
+            timed = (f'One pass on {meta["n_test"]} held-out materials, batch {meta["microbatch"]}. '
+                     'Includes on-device channel assembly, forward inference and output transfer to CPU.')
+        else:
+            timed = forward_timer(meta["n_test"], meta["test_batch"], meta["test_repeats"])
+        costs.append(learned_cost(names[method], grid, domain, count, condition, budget, meta["device"], timed,
+                                  (r["meta"]["test_s"]/r["meta"]["n_test"] for r in fits),
+                                  (r["train"] for r in fits), (r["d"] for r in fits),
+                                  (r["t"] for r in fits), tuning))
     return dict(id="earlier-models", title="Earlier inverse models",
                 intro="The FNO and dense MLP used 20 × 13 observations. The native CNN used 1,160 spatial cells and 48 keyframes. The table includes methods with published scores on all 300 matched materials.",
                 columns=["Observations", "Model", "Currents", "Trainings", "D error (%)", "t₊ RMSE",
-                         "Training (s)", "Evaluation (ms/material)"], rows=rows,
+                         "Training (s)", "Evaluation (ms/material)"], rows=rows, cost_rows=costs,
                 notes=["TTT uses the already trained parent network. Its training time is the shared parent cost and its evaluation time includes adaptation. The corrected noisy coarse TTT and native CNN experiments lack full-cohort retests."])
 
 
