@@ -8,6 +8,12 @@ The paper compares seven methods on the same 300 test materials. For each materi
 
 The hybrid jointly estimates the concentration field and eight transport coefficients. It uses 26 spatial features at each internal time and enforces the discretized balances as equality constraints. [The paper configuration](pinn_improvement/precision/test_split.py) is `no_prior` with zero penalty on changing the initial coefficients and a 20-step cap. The original exploratory reports include a separate penalized variant called `tanh`.
 
+### Does the hybrid need an FNO start?
+
+In a [paired follow-up](pinn_improvement/precision/start_comparison/README.md), setting all eight coefficients to 0.5 yielded essentially the same final errors as FNO initialization. Both starts converged on all 389 materials. On the matched 300, the FNO saved a median 7.41 ms per material (95% bootstrap interval 5.35–8.97 ms), excluding inference.
+
+![Median errors and CPU times with paired bootstrap intervals for 300 test materials](pinn_improvement/precision/start_comparison/error_bars_300.png)
+
 ## Locate results and code
 
 | Question | Results | Code |

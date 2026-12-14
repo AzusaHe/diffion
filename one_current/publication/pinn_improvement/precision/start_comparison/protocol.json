@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "n": 26,
+    "a": 1.5,
+    "extra": 32,
+    "sub": 1,
+    "order": 4,
+    "iters": 20,
+    "ridge": 0.0
+  },
+  "source": "Corrected_noisy_data/290_151_noised",
+  "selected_current": "chosen[:,0]",
+  "test_materials": 389,
+  "workers": 6,
+  "python": "3.10.21",
+  "numpy": "1.26.4",
+  "scipy": "1.15.3",
+  "timing": "CPU wall time inside field.fit per worker, one BLAS thread. Excludes I/O, scoring and FNO inference.",
+  "order": "Center first on odd test positions (1-based), FNO first on even positions.",
+  "replay_max_abs_diff": {
+    "D_rel_L2_pct": 0.0,
+    "t_RMSE": 0.0,
+    "t_rel_L2_pct": 0.0,
+    "theta_RMSE": 0.0,
+    "iterations": 0.0,
+    "residual_final": 0.0,
+    "theta_0": 0.0,
+    "theta_1": 0.0,
+    "theta_2": 0.0,
+    "theta_3": 0.0,
+    "theta_4": 0.0,
+    "theta_5": 0.0,
+    "theta_6": 0.0,
+    "theta_7": 0.0
+  },
+  "hashes": {
+    "gaussian_noisy__1__fno.npz": "b4caec424722422ea694e7327e66b66ee4a8196d8fdd743eefe569355926c4f8",
+    "material_index.npz": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+    "field.py": "aab58bf73a40b4c823d332172836c8c4cdecf5dbd4b166d598bc45507e579a4d",
+    "experiment.py": "2f0db66007ca3469e08c62d231c84b6ce12dcfebf9cb71b21674781ac22bec37",
+    "compare_starts.py": "f453bfb2c963fd4d25277b865b554be84d278acb02bf89ec9c884ce44f99ac2e"
+  }
+}
