@@ -6,6 +6,33 @@ Open `Clean_Gaussian_Benchmark.html#overview` for a side-by-side comparison of c
 
 Place `latest_synthetic_ml` alongside the `diffion-ms` checkout under `Project`. The corrected Gaussian supervised models and the 290 × 151 derivative-free runs from the center and corrected 290-grid FNO starts use `latest_synthetic_ml/data/Corrected_noisy_data`. Each grid has its own supplied noise realization, timestamps and validity mask. The clean fits use `latest_synthetic_ml/data/clean`. Earlier Gaussian TTT, PINN, standalone native-CNN and other solver conditions used `latest_synthetic_ml/data/gaussian_noisy`.
 
+## Cross-domain inference and the differentiable solver at 290 × 151
+
+**Clean ↔ noise transfer** compares both training domains on each test domain. It runs the validation-selected FNO and CNN-MLP checkpoints for seeds 0–2, using the source model's feature normalization. Each test uses one or three currents from the same 389 held-out materials. The first 300 IDs also form the matched solver cohort. The in-domain replay checks the predicted coefficients against the archived predictions. The summary, individual predictions, timings and hashes are in `cross_domain_290_results`.
+
+**JAX differentiable solver** includes the archived one-current `Zirong-JAX` fits. The 580-cell solver covers 255 clean materials from both center and FNO starts and 300 corrected Gaussian materials from the FNO start. The 290-cell solver uses the best of three starts for each noisy material. Its benchmark row selects the same 300 test IDs from the 389 archived fits. The full report also gives the original archive summaries. The matched report includes both complete noisy conditions. [Source revision](https://github.com/AzusaHe/diffion/tree/58673c07d603b1d4265c7ddd998f875964513e69)
+
+The separate local JAX experiment uses the Crank–Nicolson forward model and implicit adjoint from `main` at `f913695`. All eight conditions are complete. The [2,400 fits](jax290_results/materials.csv) cover 300 materials, clean and corrected noisy observations, one and three currents, and center and FNO starts. The [summary](jax290_results/summary.csv) includes call counts, costs and convergence. Completion counts include runs that reached a limit.
+
+For the single-current study see the [paper, hybrid code and full appendix](../publication/README.md). The hybrid is reported there separately from these earlier benchmark dashboards. Open [the curve-loss comparison](curve_loss_290_results/comparison.html), [training histories](curve_loss_290_results/training_history.html) or [the experimental benchmark](Experimental_290_Benchmark.html) locally to interact with the figures.
+
+To refresh the branch results without training, fetch `Zirong-JAX` and run these commands from the repository root. The importer checks the archived fits against the local test IDs, current selection, coefficient truth and observed scoring bounds.
+
+```powershell
+git fetch origin Zirong-JAX
+python one_current/clean_gaussian/import_zirong_jax.py
+python one_current/clean_gaussian/report.py --native-290-only
+python one_current/clean_gaussian/cohort300_report.py
+```
+
+From the repository root, run the transfer test in the supervised PyTorch environment and the solver in a CPU JAX environment with Equinox, NumPy and SciPy. The solver run for this report uses 12 concurrent fits and 64-bit JAX. Saved per-material fits allow the same command to resume. The last command refreshes both studies in the HTML using completed conditions.
+
+```powershell
+python one_current/clean_gaussian/cross_domain_290.py
+python -m one_current.clean_gaussian.jax290 --workers 12
+python one_current/clean_gaussian/report.py --native-290-only
+```
+
 ## Reproduce the corrected supervised fits
 
 From the repository root, use the following PowerShell commands after placing the five corrected grid folders in `latest_synthetic_ml/data/Corrected_noisy_data`. The trainer uses the published material, split and current index in `corrected_noisy_results/material_index.npz`. Each command runs both network families at one and three currents for seeds 0, 1 and 2.

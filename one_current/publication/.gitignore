@@ -1,0 +1,8 @@
+*.pt
+*.pth
+*.log
+*.tmp
+/paper/.trajectory_mpl/
+/paper/hybrid_mpl/
+/paper/mpl_wins/
+**/fontlist-v*.json

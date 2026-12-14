@@ -9,8 +9,10 @@ import tarfile
 import numpy as np
 
 if __package__:
+    from .cohort300_metrics import relative_t_error
     from .report import errors
 else:
+    from cohort300_metrics import relative_t_error
     from report import errors
 
 
@@ -49,14 +51,15 @@ def read_csv(data):
     return list(csv.DictReader(io.StringIO(data.decode("utf-8"))))
 
 
-def score_row(protocol, domain, start, scope, window, d, t, seconds, calls, lo, hi):
-    arrays = list(map(np.asarray, (d, t, seconds, calls, lo, hi)))
+def score_row(protocol, domain, start, scope, window, d, t, t_relative, seconds, calls, lo, hi):
+    arrays = list(map(np.asarray, (d, t, t_relative, seconds, calls, lo, hi)))
     if any(a.shape != (len(d),) or not np.isfinite(a).all() for a in arrays):
         raise ValueError("Incomplete per-material scores")
-    d, t, seconds, calls, lo, hi = arrays
+    d, t, t_relative, seconds, calls, lo, hi = arrays
     return dict(protocol=protocol, domain=domain, currents=1, start=start, n=len(d),
                 scope=scope, window=window, D_median_pct=float(np.median(d)), D_mean_pct=float(d.mean()),
-                t_median_rmse=float(np.median(t)), t_mean_rmse=float(t.mean()), seconds_mean=float(seconds.mean()),
+                t_median_rmse=float(np.median(t)), t_mean_rmse=float(t.mean()),
+                t_median_relative_pct=float(np.median(t_relative)), seconds_mean=float(seconds.mean()),
                 median_evaluations=float(np.median(calls)), evals_mean=float(calls.mean()),
                 median_observed_c_span=float(np.median(np.minimum(hi, 2) - np.maximum(lo, 0))),
                 evals_note=("L-BFGS-B objective and gradient calls" if protocol == "single_start"
@@ -73,7 +76,8 @@ def verify_reference(row, expected, n_key, time_key):
 
 def score_start(label, theta, truth, lo, hi):
     d, t = errors(np.broadcast_to(theta, truth.shape), truth, lo, hi)
-    return dict(label=label, d=float(np.median(d)), t=float(np.median(t)))
+    return dict(label=label, d=float(np.median(d)), t=float(np.median(t)),
+                t_relative=float(np.median(relative_t_error(t, truth, lo, hi))))
 
 
 def single_start_rows(files, split, index, controls):
@@ -112,7 +116,8 @@ def single_start_rows(files, split, index, controls):
         row = score_row("single_start", domain, "Center" if initial == "center" else "FNO",
                         "benchmark300" if len(ids) == 300 else "benchmark_subset",
                         "Own clean observed range" if domain == "clean" else "Own noisy observed range",
-                        d, t, fit["elapsed_s"], fit["evals"], fit["lo"], fit["hi"])
+                        d, t, relative_t_error(t, truth, fit["lo"], fit["hi"]),
+                        fit["elapsed_s"], fit["evals"], fit["lo"], fit["hi"])
         # fno/jax_worker.py casts to float64 and clips before the first L-BFGS-B call.
         theta0 = np.full(8, 0.5) if initial == "center" else np.clip(
             fno["theta"][fitted_rows].astype(float), 1e-6, 1 - 1e-6)
@@ -139,6 +144,7 @@ def multistart_rows(files, split, index, starts):
     noisy = starts["gaussian_noisy"]
     np.testing.assert_array_equal(noisy["ids"], ids)
     d, t = errors(theta, truth, noisy["lo"], noisy["hi"])
+    relative = relative_t_error(t, truth, noisy["lo"], noisy["hi"])
     np.testing.assert_allclose(recorded_d, d, rtol=0, atol=5e-7)
     np.testing.assert_allclose(recorded_t, t, rtol=0, atol=5e-9)
     rows = []
@@ -148,7 +154,7 @@ def multistart_rows(files, split, index, starts):
                ("Random 2", rng.uniform(0.2, 0.8, 8))]
     for scope, n in (("benchmark300", 300), ("archive389", len(ids))):
         row = score_row("multistart", "gaussian_noisy", "Center + two random starts", scope,
-                        "Own noisy observed range", recorded_d[:n], recorded_t[:n], seconds[:n],
+                        "Own noisy observed range", recorded_d[:n], recorded_t[:n], relative[:n], seconds[:n],
                         calls[:n], noisy["lo"][:n], noisy["hi"][:n])
         row["starting_errors"] = [score_start(label, theta0, truth[:n], noisy["lo"][:n], noisy["hi"][:n])
                                   for label, theta0 in initial]
@@ -159,7 +165,8 @@ def multistart_rows(files, split, index, starts):
     ix = aligned(ids, clean["ids"])
     d, t = errors(theta[ix], truth[ix], clean["lo"], clean["hi"])
     row = score_row("multistart", "gaussian_noisy", "Center + two random starts", "archive344",
-                    "Clean observed range", d, t, seconds[ix], calls[ix], clean["lo"], clean["hi"])
+                    "Clean observed range", d, t, relative_t_error(t, truth[ix], clean["lo"], clean["hi"]),
+                    seconds[ix], calls[ix], clean["lo"], clean["hi"])
     row["starting_errors"] = [score_start(label, theta0, truth[ix], clean["lo"], clean["hi"])
                               for label, theta0 in initial]
     verify_reference(row, published["gaussian_noisy"], "n", "wall_s_per_material")

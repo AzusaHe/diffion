@@ -32,6 +32,8 @@
   details{border-top:1px solid var(--line);margin:12px 0;padding:10px 0}summary{font-weight:650;cursor:pointer;color:#24543f}
   .workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;margin:16px 0;padding:0}
   .workflow li{background:#e9f1e9;border-top:2px solid #77a188;padding:12px 14px;font-size:14px}.workflow b{display:block;margin-bottom:4px}
+  #pinn-training .workflow{max-width:72rem}#pinn-training .workflow li{line-height:1.55}
+  .pinn-pilot-table th,.pinn-pilot-table td{white-space:normal;vertical-align:top}.pinn-pilot-table tbody th{position:static;background:inherit}.pinn-pilot-table td:nth-child(2){min-width:14em}
   .refinement-heading{margin-top:1.3em}.chart-controls{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
   .chart-controls:empty{display:none}.chart-controls label{font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px;max-width:100%}
   .chart-controls select{min-width:0;max-width:100%}.figure-link{display:inline-block;margin-bottom:14px}
@@ -47,8 +49,8 @@
   .cost-range:before,.cost-range:after{content:"";position:absolute;top:-2px;width:7px;height:7px;border-radius:100%;background:#086552;transform:translateX(-50%)}.cost-range:after{left:100%}
   .cost-value{white-space:nowrap;text-align:right;font-size:12px}.cost-table table{min-width:1420px}
   .cost-table tbody th{position:static;font-size:13px;background:inherit;min-width:125px}
-  .cost-table td{white-space:normal;vertical-align:top}.cost-table tbody td:nth-child(7),.cost-table tbody td:last-child{min-width:230px;max-width:330px}
-  .cost-table tbody td:nth-child(n+2):nth-child(-n+4),.cost-table tbody td:nth-child(8),.cost-table tbody td:nth-child(9){white-space:nowrap}
+  .cost-table td{white-space:normal;vertical-align:top}.cost-table tbody td:nth-child(8),.cost-table tbody td:last-child{min-width:230px;max-width:330px}
+  .cost-table tbody td:nth-child(n+2):nth-child(-n+5),.cost-table tbody td:nth-child(9),.cost-table tbody td:nth-child(10){white-space:nowrap}
   .cost-scatter-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:20px 0}
   .cost-scatter-pair figure{min-width:0}.cost-scatter-pair figure+figure{border-top:1px solid var(--line);padding-top:16px}
   .cost-scatter-pair figcaption{font-size:18px;font-weight:650}
@@ -199,7 +201,7 @@ if(costPage){
     }
     function configurationLabel(row){
         const r=row.dataset, currents=r.currents==="1"?"1 current":"3 currents";
-        return [r.method,r.domain,currents,r.grid,row.cells[5].textContent].join(" · ");
+        return [r.method,r.domain,currents,r.grid,row.cells[6].textContent].join(" · ");
     }
     function inspectPoint(index){
         const row=index===""?null:records[Number(index)];
@@ -215,11 +217,11 @@ if(costPage){
             point.parentNode.append(point);
         }
         const values=node("p","trade-values");
-        for(const [label,column] of [["Time per material",1],["D error",2],["t₊ RMSE",3]]){
+        for(const [label,column] of [["Time per material",1],["D error",2],["t₊ RMSE",3],["t₊ relative L₂",4]]){
             const term=node("span","",label+" ");
             term.append(node("strong","",row.cells[column].textContent));values.append(term);
         }
-        tradeDetail.append(values,node("p","",row.cells[6].textContent+" · "+row.cells[10].textContent),node("p","note",row.cells[11].textContent));
+        tradeDetail.append(values,node("p","",row.cells[7].textContent+" · "+row.cells[11].textContent),node("p","note",row.cells[12].textContent));
     }
     function refreshScatter(visible){
         const cohort=controls.cohort.value, family=controls.family.value;

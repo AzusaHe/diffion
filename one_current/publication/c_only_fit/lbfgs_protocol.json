@@ -1,0 +1,17 @@
+{
+  "initialization": "Independent 2000-update Adam checkpoint for each case.",
+  "optimizer": "PyTorch L-BFGS with continuous curvature history and strong-Wolfe line search.",
+  "implementation": "At most 100 calls to step(max_iter=1) on the same optimizer. Stop after a step leaves parameters unchanged. Includes one fresh closure at the beginning of each iteration.",
+  "settings": {
+    "lr": 1.0,
+    "max_iter": 1,
+    "history_size": 50,
+    "tolerance_grad": 1e-07,
+    "tolerance_change": 1e-09,
+    "line_search_fn": "strong_wolfe"
+  },
+  "limit": 100,
+  "script_sha256": "52358be7e6d3b73cabbd7e2f99ddd8f7664f591c150c0e8fb9a5beedf375d402",
+  "inherited_protocol_sha256": "1cbc3e49907e371844c9c1bd498e7bdd8dcc024755efd2b765a8d29972b9a910",
+  "timing": "train_seconds is additional synchronized optimizer wall time, excluding setup/reference checks. total_train_seconds includes Adam time."
+}

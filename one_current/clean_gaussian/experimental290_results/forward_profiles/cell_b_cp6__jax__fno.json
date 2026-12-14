@@ -1,0 +1,19 @@
+{
+  "fit_rmse_m": 0.022570619354562445,
+  "mae_m": 0.01684740461491271,
+  "evaluation_s": 0.0007145999697968364,
+  "n_measured": 3080,
+  "positive_scans": 8,
+  "input_sha256": "ae58e55dd58ce77964368ff6f11a727378433cc869de9ed7d7ed785a00248ee6",
+  "theta": [
+    1.0,
+    1.0,
+    0.4702885170765644,
+    0.0,
+    1.0,
+    0.4037550219478083,
+    0.0,
+    0.0
+  ],
+  "profile": "forward_profiles/cell_b_cp6__jax__fno.npz"
+}

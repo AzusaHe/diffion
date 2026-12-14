@@ -1,0 +1,131 @@
+{
+  "cohort": "First 8 validation materials in the original material index. The FNO training split is disjoint. Validation was used to select the saved FNO checkpoints.",
+  "validation_ids": [
+    16,
+    23,
+    24,
+    31,
+    40,
+    77,
+    78,
+    86
+  ],
+  "held_out_control_ids": [
+    2,
+    3,
+    11,
+    21,
+    22,
+    32,
+    37,
+    45
+  ],
+  "device": "cuda",
+  "torch_version": "2.1.0",
+  "source_files": {
+    "16": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000016.npz",
+      "sha256": "68ce8b8daa648094baf8580d68ebb0b4d1881688943eaa02a0e91f168c7547db"
+    },
+    "23": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000023.npz",
+      "sha256": "d34176384f4b4a37fdb750bbea40e9ba7082577e9c040be015268a75e3c211d8"
+    },
+    "24": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000024.npz",
+      "sha256": "4a617541c2714893d05f5eb88b5ed2b2ae2c0fce8d5362e904d7e4983f8a5923"
+    },
+    "31": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000031.npz",
+      "sha256": "72df132892a035b8f0c1fe9d37d789005fada6b56bb8d7d4580631355861a6cb"
+    },
+    "40": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000040.npz",
+      "sha256": "486fe02fe153ff96f09edc16e0ab3e139c9a5f694c890c65fc90143ca11b3e48"
+    },
+    "77": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000077.npz",
+      "sha256": "a918d9a5798b75814e9bdd33d17b587858907a82054b067ce211232eba4c4160"
+    },
+    "78": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000078.npz",
+      "sha256": "d808125063501783f6b7138e6feaf9c2821377f664064ce129732bd43d9e9b7b"
+    },
+    "86": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000086.npz",
+      "sha256": "b9b7d7a9e5f8715d0e80c39deaa38c09b558515a01c83aef43facef482e68a9d"
+    },
+    "2": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000002.npz",
+      "sha256": "f1fb8f711e9168d57f602a6473eab05734b38ba02567d802c6dcd1c2465cba26"
+    },
+    "3": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000003.npz",
+      "sha256": "2ffbbd6cdfd03907729f5f95ea1091451986bd997eacdb33c331e0d1caf2d82a"
+    },
+    "11": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000011.npz",
+      "sha256": "39d0567aa06d90241c7fb70dca766cf523883bb8bc092ecd01e6b9b563dd3a2f"
+    },
+    "21": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000021.npz",
+      "sha256": "0b152c94956146547a0616ee3985154e206922376095f217120bcbe5e3b05108"
+    },
+    "22": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000022.npz",
+      "sha256": "62ce6c1e8d7ba9af901827078434851853adaa3f5a1120548e134e96ec558f8f"
+    },
+    "32": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000032.npz",
+      "sha256": "1bf6c331eb4b78d868eb23a64e5482f1e509c0129b68de9e5ef05e729995bda7"
+    },
+    "37": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000037.npz",
+      "sha256": "4e5082344473e828a4ae4a0967355f23aca1f4ec378725b5fdea37fb83902175"
+    },
+    "45": {
+      "path": "latest_synthetic_ml/data/Corrected_noisy_data/290_151_noised/synthetic_batch_10h_batch_01_0000_0199/samples/material_000045.npz",
+      "sha256": "98c0a77bf7552b1ed4f0ae23bf97de7e34db328207f0f9678454779fd720b201"
+    }
+  },
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "models": {
+    "1": {
+      "checkpoint": "diffion-ms/one_current/clean_gaussian/trained_models/grid_290x151/gaussian_noisy/1_current/seed_0/fno",
+      "checkpoint_sha256": "d7af824d998f157070988bcd010fec67f187f1d7be357e259f8dcfcfdff661de",
+      "manifest_sha256": "fb73aceb13de07ea71f51cc787ab6549df47fb94dc1c6715e308b1de82a649ee",
+      "train_rms": [
+        [
+          0.2130950689315796
+        ],
+        [
+          0.17658059298992157
+        ]
+      ],
+      "recorded_controls": "diffion-ms/one_current/clean_gaussian/corrected_noisy_results/grid290/seed0/gaussian_noisy__1__fno.npz",
+      "controls_sha256": "b4caec424722422ea694e7327e66b66ee4a8196d8fdd743eefe569355926c4f8",
+      "maximum_control_abs_difference": 2.086162567138672e-07
+    },
+    "3": {
+      "checkpoint": "diffion-ms/one_current/clean_gaussian/trained_models/grid_290x151/gaussian_noisy/3_current/seed_0/fno",
+      "checkpoint_sha256": "4c708ba0a8eb1fcbae653f405c9ece81ff8a214487f6257822fb039a52dd0e50",
+      "manifest_sha256": "336d683ea019c1f8b16213901e30bc7d8a543f92ef2f612c0aa9350fd53da4d3",
+      "train_rms": [
+        [
+          0.2130950689315796,
+          0.17760920524597168,
+          0.2687017023563385
+        ],
+        [
+          0.17658059298992157,
+          0.1195606216788292,
+          0.24903865158557892
+        ]
+      ],
+      "recorded_controls": "diffion-ms/one_current/clean_gaussian/corrected_noisy_results/grid290/seed0/gaussian_noisy__3__fno.npz",
+      "controls_sha256": "f79a423f00d34f3cd9ade70d84df52623a55ed12ebcd8dc5e4bc6cd1c712f83b",
+      "maximum_control_abs_difference": 1.4901161193847656e-07
+    }
+  },
+  "initialization_file_sha256": "21ae2449594db2ca143d89d871fcac68c01aaeb705d27d8167e235aed521f7bc"
+}

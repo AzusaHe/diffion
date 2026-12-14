@@ -1,0 +1,73 @@
+grid_x_t,domain,currents,method,fit_start,start_label,initializer_grid,start_D_relative_L2_pct,start_t_plus_RMSE,start_t_plus_relative_L2_pct,source
+290x151,clean,1,Nelder–Mead,Center,Center,,42.32048788593394,0.1704746462454306,41.29727395110332,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__nm_center.npz
+290x151,clean,1,Nelder–Mead,FNO,FNO,20x13,9.29728893551882,0.061838633515488,17.52514297179313,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__nm_fno.npz
+290x151,clean,1,Nelder–Mead,FNO + TTT,FNO + TTT,20x13,18.447892167472638,0.1127708174922496,29.556935525308802,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__nm_fno_ttt.npz
+290x151,clean,1,Nelder–Mead,MLP,MLP,20x13,9.595896628848482,0.1089797275717311,27.654520770647117,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__nm_mlp.npz
+290x151,clean,1,Nelder–Mead,MLP + TTT,MLP + TTT,20x13,15.139337179421327,0.09318269333038275,23.252455542554927,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__nm_mlp_ttt.npz
+290x151,clean,1,CMA-ES,Center,Center,,42.32048788593394,0.1704746462454306,41.29727395110332,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__cmaes_center.npz
+290x151,clean,1,CMA-ES,FNO,FNO,20x13,9.29728893551882,0.061838633515488,17.52514297179313,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__cmaes_fno.npz
+290x151,clean,1,CMA-ES,FNO + TTT,FNO + TTT,20x13,18.447892167472638,0.1127708174922496,29.556935525308802,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__cmaes_fno_ttt.npz
+290x151,clean,1,CMA-ES,MLP,MLP,20x13,9.595896628848482,0.1089797275717311,27.654520770647117,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__cmaes_mlp.npz
+290x151,clean,1,CMA-ES,MLP + TTT,MLP + TTT,20x13,15.139337179421327,0.09318269333038275,23.252455542554927,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__cmaes_mlp_ttt.npz
+290x151,clean,1,Bayesian optimization,Center,Center,,42.32048788593394,0.1704746462454306,41.29727395110332,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__bo_center.npz
+290x151,clean,1,Bayesian optimization,FNO,FNO,20x13,9.29728893551882,0.061838633515488,17.52514297179313,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__bo_fno.npz
+290x151,clean,1,Bayesian optimization,FNO + TTT,FNO + TTT,20x13,18.447892167472638,0.1127708174922496,29.556935525308802,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__bo_fno_ttt.npz
+290x151,clean,1,Bayesian optimization,MLP,MLP,20x13,9.595896628848482,0.1089797275717311,27.654520770647117,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__bo_mlp.npz
+290x151,clean,1,Bayesian optimization,MLP + TTT,MLP + TTT,20x13,15.139337179421327,0.09318269333038275,23.252455542554927,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__1__bo_mlp_ttt.npz
+290x151,clean,3,Nelder–Mead,Center,Center,,42.60809711669482,0.192249475302058,43.897700178823044,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__nm_center.npz
+290x151,clean,3,Nelder–Mead,FNO,FNO,20x13,11.996838193998737,0.07893636926502666,21.398596842775028,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__nm_fno.npz
+290x151,clean,3,Nelder–Mead,FNO + TTT,FNO + TTT,20x13,13.164261994213737,0.08734159508521867,24.094878298872736,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__nm_fno_ttt.npz
+290x151,clean,3,Nelder–Mead,MLP,MLP,20x13,12.804306294901217,0.10219109341266466,28.43190382545513,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__nm_mlp.npz
+290x151,clean,3,Nelder–Mead,MLP + TTT,MLP + TTT,20x13,14.30750484930483,0.09380779995522759,26.396669591436172,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__nm_mlp_ttt.npz
+290x151,clean,3,CMA-ES,Center,Center,,42.60809711669482,0.192249475302058,43.897700178823044,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__cmaes_center.npz
+290x151,clean,3,CMA-ES,FNO,FNO,20x13,11.996838193998737,0.07893636926502666,21.398596842775028,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__cmaes_fno.npz
+290x151,clean,3,CMA-ES,FNO + TTT,FNO + TTT,20x13,13.164261994213737,0.08734159508521867,24.094878298872736,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__cmaes_fno_ttt.npz
+290x151,clean,3,CMA-ES,MLP,MLP,20x13,12.804306294901217,0.10219109341266466,28.43190382545513,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__cmaes_mlp.npz
+290x151,clean,3,CMA-ES,MLP + TTT,MLP + TTT,20x13,14.30750484930483,0.09380779995522759,26.396669591436172,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__cmaes_mlp_ttt.npz
+290x151,clean,3,Bayesian optimization,Center,Center,,42.60809711669482,0.192249475302058,43.897700178823044,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__bo_center.npz
+290x151,clean,3,Bayesian optimization,FNO,FNO,20x13,11.996838193998737,0.07893636926502666,21.398596842775028,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__bo_fno.npz
+290x151,clean,3,Bayesian optimization,FNO + TTT,FNO + TTT,20x13,13.164261994213737,0.08734159508521867,24.094878298872736,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__bo_fno_ttt.npz
+290x151,clean,3,Bayesian optimization,MLP,MLP,20x13,12.804306294901217,0.10219109341266466,28.43190382545513,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__bo_mlp.npz
+290x151,clean,3,Bayesian optimization,MLP + TTT,MLP + TTT,20x13,14.30750484930483,0.09380779995522759,26.396669591436172,diffion-ms/one_current/clean_gaussian/fine_df_results/clean__3__bo_mlp_ttt.npz
+290x151,gaussian_noisy,1,Nelder–Mead,Center,Center,,42.311868421629654,0.1705502111218957,41.30852038252441,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__1__nm_center.npz
+290x151,gaussian_noisy,1,Nelder–Mead,FNO,FNO,290x151,9.422469629844954,0.06603814886687433,19.511703524026913,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__1__nm_fno.npz
+290x151,gaussian_noisy,1,CMA-ES,Center,Center,,42.311868421629654,0.1705502111218957,41.30852038252441,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__1__cmaes_center.npz
+290x151,gaussian_noisy,1,CMA-ES,FNO,FNO,290x151,9.422469629844954,0.06603814886687433,19.511703524026913,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__1__cmaes_fno.npz
+290x151,gaussian_noisy,1,Bayesian optimization,Center,Center,,42.311868421629654,0.1705502111218957,41.30852038252441,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__1__bo_center.npz
+290x151,gaussian_noisy,1,Bayesian optimization,FNO,FNO,290x151,9.422469629844954,0.06603814886687433,19.511703524026913,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__1__bo_fno.npz
+290x151,gaussian_noisy,3,Nelder–Mead,Center,Center,,42.61466375642045,0.19205999089131803,43.90382020173941,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__3__nm_center.npz
+290x151,gaussian_noisy,3,Nelder–Mead,FNO,FNO,290x151,12.987782572864027,0.07545641998138822,21.033720192567507,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__3__nm_fno.npz
+290x151,gaussian_noisy,3,CMA-ES,Center,Center,,42.61466375642045,0.19205999089131803,43.90382020173941,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__3__cmaes_center.npz
+290x151,gaussian_noisy,3,CMA-ES,FNO,FNO,290x151,12.987782572864027,0.07545641998138822,21.033720192567507,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__3__cmaes_fno.npz
+290x151,gaussian_noisy,3,Bayesian optimization,Center,Center,,42.61466375642045,0.19205999089131803,43.90382020173941,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__3__bo_center.npz
+290x151,gaussian_noisy,3,Bayesian optimization,FNO,FNO,290x151,12.987782572864027,0.07545641998138822,21.033720192567507,diffion-ms/one_current/clean_gaussian/corrected_noisy_results/derivative_free_290/gaussian_noisy__3__bo_fno.npz
+20x13,clean,1,Complex-step L-BFGS-B,Center,Center,,41.743207588652666,0.16010220774137413,40.02178422867961,diffion-ms/one_current/clean_gaussian/results/clean__1__lbfgs_center.npz
+20x13,clean,1,Complex-step L-BFGS-B,MLP,MLP,20x13,8.922222873503493,0.10531663538517527,25.25079930224436,diffion-ms/one_current/clean_gaussian/results/clean__1__lbfgs_mlp.npz
+20x13,clean,1,Complex-step L-BFGS-B,MLP + TTT,MLP + TTT,20x13,14.454442468101904,0.08610137820209729,21.428515567150868,diffion-ms/one_current/clean_gaussian/results/clean__1__lbfgs_mlp_ttt.npz
+20x13,clean,1,Complex-step L-BFGS-B,FNO,FNO,20x13,8.581591369285462,0.05495505888419193,14.251867883419383,diffion-ms/one_current/clean_gaussian/results/clean__1__lbfgs_fno.npz
+20x13,clean,1,Complex-step L-BFGS-B,FNO + TTT,FNO + TTT,20x13,17.756414150791556,0.1065286709647612,28.35920686146261,diffion-ms/one_current/clean_gaussian/results/clean__1__lbfgs_fno_ttt.npz
+20x13,clean,1,Nelder–Mead,Center,Center,,41.743207588652666,0.16010220774137413,40.02178422867961,diffion-ms/one_current/clean_gaussian/results/clean__1__nm_center.npz
+20x13,clean,1,Nelder–Mead,FNO + TTT,FNO + TTT,20x13,17.756414150791556,0.1065286709647612,28.35920686146261,diffion-ms/one_current/clean_gaussian/results/clean__1__nm_fno_ttt.npz
+20x13,clean,1,CMA-ES,Center,Center,,41.743207588652666,0.16010220774137413,40.02178422867961,diffion-ms/one_current/clean_gaussian/results/clean__1__cmaes_center.npz
+20x13,clean,1,CMA-ES,FNO + TTT,FNO + TTT,20x13,17.756414150791556,0.1065286709647612,28.35920686146261,diffion-ms/one_current/clean_gaussian/results/clean__1__cmaes_fno_ttt.npz
+20x13,clean,3,Complex-step L-BFGS-B,Center,Center,,41.80449590809127,0.182079371788688,40.865488830726136,diffion-ms/one_current/clean_gaussian/results/clean__3__lbfgs_center.npz
+20x13,clean,3,Complex-step L-BFGS-B,MLP,MLP,20x13,11.800544792091511,0.09528269381072282,26.12811778374406,diffion-ms/one_current/clean_gaussian/results/clean__3__lbfgs_mlp.npz
+20x13,clean,3,Complex-step L-BFGS-B,MLP + TTT,MLP + TTT,20x13,13.323295424724131,0.08395734748128933,23.095094023600076,diffion-ms/one_current/clean_gaussian/results/clean__3__lbfgs_mlp_ttt.npz
+20x13,clean,3,Complex-step L-BFGS-B,FNO,FNO,20x13,11.162362865205143,0.06707414337086615,17.98970032432986,diffion-ms/one_current/clean_gaussian/results/clean__3__lbfgs_fno.npz
+20x13,clean,3,Complex-step L-BFGS-B,FNO + TTT,FNO + TTT,20x13,12.592505368828832,0.0775551874113068,21.84521379111324,diffion-ms/one_current/clean_gaussian/results/clean__3__lbfgs_fno_ttt.npz
+20x13,clean,3,Nelder–Mead,Center,Center,,41.80449590809127,0.182079371788688,40.865488830726136,diffion-ms/one_current/clean_gaussian/results/clean__3__nm_center.npz
+20x13,clean,3,Nelder–Mead,FNO + TTT,FNO + TTT,20x13,12.592505368828832,0.0775551874113068,21.84521379111324,diffion-ms/one_current/clean_gaussian/results/clean__3__nm_fno_ttt.npz
+20x13,clean,3,CMA-ES,Center,Center,,41.80449590809127,0.182079371788688,40.865488830726136,diffion-ms/one_current/clean_gaussian/results/clean__3__cmaes_center.npz
+20x13,clean,3,CMA-ES,FNO + TTT,FNO + TTT,20x13,12.592505368828832,0.0775551874113068,21.84521379111324,diffion-ms/one_current/clean_gaussian/results/clean__3__cmaes_fno_ttt.npz
+290x151,gaussian_noisy,1,JAX L-BFGS-B,FNO,FNO,290x151,9.422497668873152,0.0660381205012534,19.511527742724763,diffion-ms/one_current/clean_gaussian/zirong_jax_results/summary.json
+290x151,gaussian_noisy,1,JAX L-BFGS-B,Center + two random starts,Center,,42.311868421629654,0.1705502111218957,41.30852038252441,diffion-ms/one_current/clean_gaussian/zirong_jax_results/summary.json
+290x151,gaussian_noisy,1,JAX L-BFGS-B,Center + two random starts,Random 1,,61.3287908294983,0.2431848014834356,65.43880822066546,diffion-ms/one_current/clean_gaussian/zirong_jax_results/summary.json
+290x151,gaussian_noisy,1,JAX L-BFGS-B,Center + two random starts,Random 2,,35.83658574314464,0.18651381798455416,47.24467303289039,diffion-ms/one_current/clean_gaussian/zirong_jax_results/summary.json
+290x151,clean,1,Local JAX L-BFGS-B,Center,Center,,42.32048788593394,0.17047464624543066,41.2972739511033,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,clean,1,Local JAX L-BFGS-B,FNO,FNO,290x151,9.350259392238183,0.06606191514409619,18.561910470704895,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,clean,3,Local JAX L-BFGS-B,Center,Center,,42.6080971166948,0.19224947530205805,43.89770017882304,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,clean,3,Local JAX L-BFGS-B,FNO,FNO,290x151,13.072662496247956,0.07461297750797523,20.37429368208087,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,gaussian_noisy,1,Local JAX L-BFGS-B,Center,Center,,42.31186842162967,0.17055021112189572,41.30852038252441,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,gaussian_noisy,1,Local JAX L-BFGS-B,FNO,FNO,290x151,9.422469629844958,0.06603814886687434,19.511703524026906,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,gaussian_noisy,3,Local JAX L-BFGS-B,Center,Center,,42.61466375642043,0.19205999089131803,43.90382020173939,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv
+290x151,gaussian_noisy,3,Local JAX L-BFGS-B,FNO,FNO,290x151,12.987782572864027,0.07545641998138822,21.0337201925675,diffion-ms/one_current/clean_gaussian/jax290_results/materials.csv

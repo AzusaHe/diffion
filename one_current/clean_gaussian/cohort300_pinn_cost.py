@@ -5,11 +5,11 @@ import json
 from math import isclose
 
 if __package__:
-    from .cohort300_pinn_plots import ARCHIVED_START, BINNED_METHODS
+    from .cohort300_pinn_plots import ARCHIVED_START, BINNED_METHODS, pinn_cards
     from .cohort300_refinement import DOMAINS, HERE, METHODS, STARTS, valid_revision
     from .equal_budget_report import STAGES
 else:
-    from cohort300_pinn_plots import ARCHIVED_START, BINNED_METHODS
+    from cohort300_pinn_plots import ARCHIVED_START, BINNED_METHODS, pinn_cards
     from cohort300_refinement import DOMAINS, HERE, METHODS, STARTS, valid_revision
     from equal_budget_report import STAGES
 
@@ -41,14 +41,14 @@ def fine_timer(start, method):
 
 
 def cost_row(method, grid, domain, count, condition, budget, hardware, n, seconds, shared, tuning, scope,
-             d_error, t_error):
+             d_error, t_error, t_relative):
     return dict(family="PINN refinement", method=method, grid=grid, domain=DOMAINS[domain], currents=count,
                 condition=condition, budget=budget, device=hardware, n=n, seconds=float(seconds), sd=None,
                 shared_s=float(shared), shared_sd=None, setup_s=float(tuning), setup_sd=None, timed=scope,
-                d_error=float(d_error), t_error=float(t_error))
+                d_error=float(d_error), t_error=float(t_error), t_relative=float(t_relative))
 
 
-def fine_rows(db, expected, archived):
+def fine_rows(db, expected, archived, relative_by_archive):
     protocol = read_metadata(HERE / "pinn290_refinement_results/protocol")
     if protocol["optimizer"]["type"] != "Adam":
         raise ValueError("Unexpected 290-grid PINN optimizer")
@@ -70,21 +70,23 @@ def fine_rows(db, expected, archived):
         yield cost_row(METHODS[method], "290 × 151", r["domain"], r["currents"],
                        f"{STARTS[start]} start · curve anchor {anchor}", fine_budget(method, md["stages"], r["ttt_updates"]),
                        hardware, len(expected), r["pipeline_s_per_material"], r["shared_training_s"], r["validation_search_s"],
-                       scope, scores["D"], scores["t"])
+                       scope, scores["D"], scores["t"], relative_by_archive[r["result"]][0])
 
     for method, count, d_error, t_error, seconds in archived:
         folder = "fine_cv_correction_w001_results" if method == "correction_w001" else "fine_cv_double_500_300_results"
-        md = read_metadata(HERE / folder / f"clean__{count}__{method}_fno_ttt")
+        stem = f"{folder}/clean__{count}__{method}_fno_ttt"
+        md = read_metadata(HERE / stem)
         start = read_metadata(HERE / "results" / f"clean__{count}__fno_ttt")
         if (md["n_test"] != len(expected) or md["total_updates"] != 500 or start["n_test"] != 389
                 or not isclose(md["test_s"] / len(expected) + start["test_s"] / start["n_test"], seconds)):
             raise ValueError("Archived clean PINN timer does not match its source")
         yield cost_row(METHODS[method], "290 × 151", "clean", count, f"{ARCHIVED_START} · curve anchor off",
                        fine_budget(method, md["stages"], md["archived_ttt_updates"]), md["gpu"], len(expected),
-                       seconds, start["train_s"], start["tune_s"], fine_timer("fno_ttt", method), d_error, t_error)
+                       seconds, start["train_s"], start["tune_s"], fine_timer("fno_ttt", method),
+                       d_error, t_error, relative_by_archive[stem][0])
 
 
-def pilot_rows(db, expected):
+def pilot_rows(db, expected, relative_by_archive):
     shared = db["equal_budget"]["shared_ids"]
     if len(shared) != 6 or shared != list(expected)[:6]:
         raise ValueError("Unexpected matched 20-grid pilot cohort")
@@ -94,8 +96,8 @@ def pilot_rows(db, expected):
         domain, slug, arm, count = r["domain"], r["method"], r["arm"], int(r["currents"])
         start = "center" if slug.endswith("_center") else "fno_ttt"
         method = slug.removeprefix("pinn_").removesuffix("_" + start)
-        stem = HERE / (r["result_path"] or f"equal_budget_results/{domain}__{count}__{slug}__{arm}")
-        md = read_metadata(stem)
+        stem = r["result_path"] or f"equal_budget_results/{domain}__{count}__{slug}__{arm}"
+        md = read_metadata(HERE / stem)
         n_timed = int(r["n_test"])
         stages = {k: int(r[k + "_updates"]) for k in STAGES if int(r[k + "_updates"])}
         if (not valid_revision(r) or arm not in ("control", "slopes") or sum(stages.values()) != 1000
@@ -103,7 +105,7 @@ def pilot_rows(db, expected):
                 or (stages.get("ttt", 0) != (150 if start == "fno_ttt" else 0))
                 or md["material_ids"] != list(expected)[:n_timed] or not set(shared) <= set(md["material_ids"])
                 or not isclose(md["test_s"] / n_timed, float(r["fit_s_per_material"]))):
-            raise ValueError(f"Unrecognized or inconsistent 20-grid timing record: {stem.name}")
+            raise ValueError(f"Unrecognized or inconsistent 20-grid timing record: {stem}")
         group, variant = BINNED_METHODS[method]
         detail = ", ".join(f"{steps} {STAGE_LABELS[key]}" for key, steps in stages.items())
         scope = f"PINN batch elapsed time divided by {n_timed} fitted materials."
@@ -116,9 +118,11 @@ def pilot_rows(db, expected):
                        f"{STARTS[start]} start · observed field slope loss {'on' if arm == 'slopes' else 'off'}",
                        f"1,000 total updates · Adam for PINN · {detail}", r["device"], len(shared),
                        r["pipeline_s_per_material"], r["shared_training_s"], r["validation_search_s"], scope,
-                       r["matched6_D_median_pct"], r["matched6_t_median_rmse"])
+                       r["matched6_D_median_pct"], r["matched6_t_median_rmse"], relative_by_archive[stem][0])
 
 
-def pinn_cost_rows(db, expected, archived):
+def pinn_cost_rows(db, expected, archived, relative_by_archive=None):
     """Return matched-cohort rows and pilot rows with their original timing denominators."""
-    return [*fine_rows(db, expected, archived), *pilot_rows(db, expected)]
+    if relative_by_archive is None:
+        relative_by_archive = pinn_cards(db, expected, archived)["relative_by_archive"]
+    return [*fine_rows(db, expected, archived, relative_by_archive), *pilot_rows(db, expected, relative_by_archive)]

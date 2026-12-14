@@ -18,6 +18,7 @@ if __package__:
     from .fine_cv_w001_report import build_w001_report
     from .grid_comparison_report import GRIDS, build_grids, model_name, slug_for, supervised_architecture
     from .report290_layout import apply_layout
+    from .native290_report import attach as attach_native290
 else:
     from corrected_noise_report import add_corrected_view, apply_corrected, archive_runs, corrected_exports
     from derivative_report import PAIRED, build_comparison
@@ -30,6 +31,7 @@ else:
     from fine_cv_w001_report import build_w001_report
     from grid_comparison_report import GRIDS, build_grids, model_name, slug_for, supervised_architecture
     from report290_layout import apply_layout
+    from native290_report import attach as attach_native290
 
 HERE = Path(__file__).resolve().parent
 DOMAINS = ("clean", "gaussian_noisy")
@@ -75,7 +77,7 @@ def errors(estimate,truth,lo,hi):
 def read(path): return json.loads(path.read_text(encoding="utf-8"))
 
 
-def write_report(payload, destination, html=None):
+def write_report(payload, destination, html=None, *, jax_results=None):
     if html is None:
         html=(HERE/"report_template.html").read_text(encoding="utf-8")
         for token, source in (("__DERIVATIVE_VIEW__", "derivative_view.js"), ("__GRID_VIEW__", "grid_comparison_view.js"),
@@ -96,6 +98,7 @@ def write_report(payload, destination, html=None):
             raise ValueError("Missing 300-material Accuracy CSV export.")
         html = html.replace(old, new)
     if payload.get("corrected_noisy"):
+        attach_native290(HERE, payload, jax_results)
         html = add_corrected_view(HERE, html)
         html = apply_layout(HERE, html)
     data=json.dumps(payload,allow_nan=False,ensure_ascii=False,separators=(",",":")).replace("</","<\\/")
@@ -120,6 +123,24 @@ def refresh_corrected(preview):
     write_report(payload,destination,prefix+marker+"__BENCHMARK_DATA__</script>"+suffix)
     export_corrected(payload,directory)
     print(destination, "corrected widths", revised["completed_widths"])
+
+
+def refresh_native290(preview, jax_results=None):
+    """Refresh independently completed 290-grid studies in the published portable report."""
+    source = HERE / "Clean_Gaussian_Benchmark.html"
+    marker = '<script id="benchmark" type="application/json">'
+    prefix, content = source.read_text(encoding="utf-8").split(marker, 1)
+    data, suffix = content.split("</script>", 1)
+    payload = json.loads(data)
+    directory = HERE / "cache/native290_preview" if preview else HERE
+    directory.mkdir(parents=True, exist_ok=True)
+    write_report(payload, directory/source.name, prefix+marker+"__BENCHMARK_DATA__</script>"+suffix, jax_results=jax_results)
+    path = directory / "all_accuracy_cost.csv"
+    temp = path.with_suffix(".building.csv")
+    temp.write_bytes(payload["corrected_noisy"]["all_accuracy_csv"].encode("utf-8"))
+    temp.replace(path)
+    print(directory/source.name, {k:len(payload.get(k, {}).get("rows", []))
+                                  for k in ("cross290", "jax290", "zirong_jax290")})
 
 
 def export_corrected(payload,directory):
@@ -324,6 +345,8 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--preview",action="store_true")
     mode=p.add_mutually_exclusive_group()
     mode.add_argument("--corrected-noisy-only", action="store_true", help="Rebuild corrected supervised scores, plots and CSVs using the published HTML, compact predictions and portable training records.")
+    mode.add_argument("--native-290-only", action="store_true", help="Refresh the 290-grid cross-domain and differentiable-solver results and the master accuracy CSV.")
+    p.add_argument("--jax-results", type=Path, help="Use a separately published, signed JAX archive with --native-290-only.")
     mode.add_argument("--fine-only", action="store_true", help="Refresh 290-bin derivative-free fits using the existing HTML.")
     mode.add_argument("--fine-cv-only", action="store_true", help="Refresh the 400-update c/v PINNs using the existing HTML.")
     mode.add_argument("--fine-cv-width-only", action="store_true", help="Refresh the c/v width comparison using the saved original study in the existing HTML.")
@@ -331,11 +354,15 @@ if __name__=="__main__":
     mode.add_argument("--fine-cv-300-only", action="store_true", help="Refresh the wide 500-update PINNs on 300 held-out materials.")
     mode.add_argument("--fine-cv-w001-only", action="store_true", help="Add the four completed clean 0.01 correction-weight conditions to the 300-material PINN views.")
     args=p.parse_args()
+    if args.jax_results and not args.native_290_only:
+        p.error("--jax-results requires --native-290-only")
     if args.fine_cv_only or args.fine_cv_width_only or args.fine_cv_budget_only or args.fine_cv_300_only or args.fine_cv_w001_only:
         refresh_fine_cv(args.preview, width_only=args.fine_cv_width_only, budget_only=args.fine_cv_budget_only,
                         cohort_only=args.fine_cv_300_only, w001_only=args.fine_cv_w001_only)
     elif args.corrected_noisy_only:
         refresh_corrected(args.preview)
+    elif args.native_290_only:
+        refresh_native290(args.preview, args.jax_results)
     elif args.fine_only:
         refresh_fine(args.preview)
     else:

@@ -1,0 +1,15 @@
+method,current_vs_input,n_trajectories,median_trajectory_rmse_mM,negative,above_range,outside
+fno,lower,374,20.39628935879607,38,3,40
+fno,higher,404,48.575552175830516,93,22,100
+weak,lower,374,2.00164523208837,17,0,17
+weak,higher,404,7.13144957011086,53,7,56
+baseline,lower,374,18.99953779610483,30,3,32
+baseline,higher,404,50.09166297152657,92,22,98
+balance_joint,lower,374,4.064640294484624,12,0,12
+balance_joint,higher,404,8.318990438455682,59,7,62
+fno_diffusion,lower,374,19.74532465115542,39,3,41
+fno_diffusion,higher,404,48.62767619615286,89,21,95
+balance_diffusion,lower,374,2.5060328179560596,20,0,20
+balance_diffusion,higher,404,9.102794345043183,49,6,52
+truth,lower,374,0.04655758779984622,0,0,0
+truth,higher,404,0.20562934129874855,0,0,0

@@ -51,8 +51,7 @@ function transportPoints(points,idx) {
 function transportAccuracy() {
     const cohort = byId("cohort").value;
     const rows=transportPrimary();
-    if (!rows.length) return "";
-    const tables=[];
+    const tables=[native290Accuracy()];
     for(const [experiment,heading,link] of [["TTT","Test-time training","ttt-290"],["Derivative inputs","Derivative-input models","inverse-derivatives"],["PINN","500-update PINN refinement","transport-290"]]){
         const pairs=new Map();
         for(const row of rows.filter(r=>r.experiment===experiment)){
@@ -93,6 +92,7 @@ function transportStudy(experiment="PINN") {
     const show = experiment => rows.filter(row => row.experiment === experiment);
     const captions={"PINN":"PINN refinement","TTT":"Test-time training","Derivative inputs":"Derivative inputs"};
     let h=title(captions[experiment]);
+    if(experiment==="PINN")h+='<p><a href="#pinn-workflows">See the PINN training workflows</a></p>';
     if (!rows.length) return h+'<p>Completed results for this observation domain will appear here.</p>';
     h+='<p class="analysis-meta">290 × 151 grid · '+(dom()==="clean"?"Clean":"Corrected Gaussian noise")+
         ' · '+(experiment==="PINN"?"300 materials":"389 held-out materials, including the 300-material PINN cohort")+'</p>';

@@ -1,0 +1,133 @@
+{
+  "ids": [
+    16,
+    23,
+    24,
+    31,
+    40,
+    77,
+    78,
+    86
+  ],
+  "current_indices": [
+    [
+      4,
+      3,
+      6
+    ],
+    [
+      0,
+      1,
+      3
+    ],
+    [
+      2,
+      4,
+      7
+    ],
+    [
+      5,
+      6,
+      7
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      5,
+      1,
+      2
+    ],
+    [
+      2,
+      0,
+      6
+    ],
+    [
+      3,
+      2,
+      4
+    ]
+  ],
+  "method": "balance_joint",
+  "data": "first eight validation materials, native corrected noisy 290 x 151, valid frames only",
+  "settings": {
+    "field_widths": [
+      3,
+      44,
+      47,
+      46,
+      1
+    ],
+    "per_layer_parameters": [
+      176,
+      2115,
+      2208,
+      47
+    ],
+    "per_field_parameters": 4546,
+    "base_nn_parameters": 9092,
+    "correction_nn_parameters": 0,
+    "total_nn_parameters": 9092,
+    "material_logits": 8,
+    "total_parameters_including_material": 9100,
+    "trainable_parameters": 9100,
+    "trainable_parameters_per_stage": {
+      "joint": 9100
+    },
+    "nonlinearities": {
+      "base": [
+        "tanh",
+        "tanh",
+        "tanh",
+        "linear"
+      ]
+    },
+    "correction_data_weight": null,
+    "adam": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "lr_schedule": "One cosine schedule per stage, nominal minimum 1% of initial lr."
+    },
+    "step_settings": {
+      "joint": {
+        "lr": 0.001,
+        "material_lr_multiplier": 0.1,
+        "data": 1.0,
+        "vdata": 1.0,
+        "pde": 100.0,
+        "vol": 100.0,
+        "bc": 100.0
+      }
+    },
+    "draw_seed": 0,
+    "field_initialization_seed": "Material ID",
+    "residual_points_per_current": 64,
+    "gauss_points_per_bin": 2,
+    "observable": "Measured concentration and separately reconstructed velocity for each current."
+  },
+  "steps": 500,
+  "weights": {
+    "data": 1.0,
+    "vdata": 1.0,
+    "pde": 100.0,
+    "vol": 100.0,
+    "bc": 100.0
+  },
+  "timing": "Synchronized train_batch seconds including Adam, graph setup/reuse and snapshots at 0, 375 and 500. Initialization covers custom callback only. Excludes archived FNO inference, I/O, velocity reconstruction, evaluation and saving.",
+  "evaluation": "Observed noisy range clipped to [0,2], 301 uniform points. Clean 1160-cell field rebinned to 290 for evaluation. Walls are outer 29 bins on each side.",
+  "start_sha256": "21ae2449594db2ca143d89d871fcac68c01aaeb705d27d8167e235aed521f7bc",
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "code_sha256": "5d7211e107f46fb417904b700229edd7451ca04107c4e2ea9e0ec3336b6b13de",
+  "solver_sha256": "be441ff3786c697482702f621f33d291fc4872134b4737973b498702869bde1e",
+  "device": "NVIDIA GeForce RTX 4090",
+  "torch": "2.1.0",
+  "dtype": "float32",
+  "tf32": false
+}

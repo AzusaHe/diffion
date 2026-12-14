@@ -26,12 +26,13 @@
     const groups = [
         ["Results", [["overview","Overview"],["accuracy","All accuracy"],["noise-retests","Noise retest status"],["cases","Individual materials"]]],
         ["290-grid experiments", [["transport-290","PINN refinement"],["ttt-290","Test-time training"],
-            ["inverse-derivatives","Derivative inputs"],["fine-grid","Derivative-free solvers"]]],
+            ["inverse-derivatives","Derivative inputs"],["cross-domain-290","Clean ↔ noise transfer"],
+            ["jax-290","JAX differentiable solver"],["fine-grid","Derivative-free solvers"]]],
         ["Comparisons", [["noise","Effect of noise"],["grids","Grid resolution"],["seeds","Training seeds"],
             ["cost","Compute cost"],["trade","Accuracy vs. cost"]]],
         ["Earlier PINN studies", [["cv-300","300-material study"],["cv-budget","400 vs. 500 updates"],
             ["cv-width","Field network width"],["fine-cv","290-grid field networks"],["derivatives","Derivative loss"]]],
-        ["Methods", [["architecture","Network architecture"],["protocol","Data and schedules"]]]
+        ["Methods", [["pinn-workflows","PINN workflows"],["architecture","Network architecture"],["protocol","Data and schedules"]]]
     ];
 
     skip.href = "#content";

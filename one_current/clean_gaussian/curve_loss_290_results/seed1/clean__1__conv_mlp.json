@@ -1,0 +1,60 @@
+{
+  "objective": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+  "domain": "clean",
+  "currents": 1,
+  "architecture": "conv_mlp",
+  "seed": 1,
+  "input_sha256": "4d8e270962a5f3517fd2a4049c76744508a46eca8a6651ab88ed3d190cce6ef7",
+  "baseline_manifest_sha256": "794ad2a246dde03f644e3c26ccaab035d6c2bcd49f8508067d4dd138bc23932b",
+  "fingerprint": {
+    "objective": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+    "domain": "clean",
+    "currents": 1,
+    "architecture": "conv_mlp",
+    "seed": 1,
+    "input_sha256": "4d8e270962a5f3517fd2a4049c76744508a46eca8a6651ab88ed3d190cce6ef7",
+    "baseline_manifest_sha256": "794ad2a246dde03f644e3c26ccaab035d6c2bcd49f8508067d4dd138bc23932b"
+  },
+  "loss": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+  "curve_points": 301,
+  "n_space": 290,
+  "n_time": 151,
+  "epochs": 100,
+  "batch_size": 64,
+  "parameters": 23999,
+  "train_s": 6.505417200096417,
+  "test_s": 0.0033338700013700873,
+  "test_repeats": 10,
+  "test_batch": 128,
+  "best_epoch": 89,
+  "best_val_curve_loss": 0.03968706727027893,
+  "n_train": 1402,
+  "n_val": 156,
+  "n_test": 389,
+  "input_rms": [
+    [
+      0.2130938172340393
+    ],
+    [
+      0.17657656967639923
+    ]
+  ],
+  "checkpoint_sha256": "1497ec5d973f3cf0961ca90c2a6dbc559d2d61fdd233efbb8a514b9a3be5f28a",
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "scheduler": "CosineAnnealingLR per batch",
+  "torch_version": "2.1.0",
+  "device": "NVIDIA GeForce RTX 4090",
+  "tf32": false,
+  "source": {
+    "dataset_revision": "canonical_clean_grid290",
+    "source_grid": [
+      290,
+      151
+    ],
+    "source_preparation": "cache/preparation_290x151.json",
+    "input_sha256": "4d8e270962a5f3517fd2a4049c76744508a46eca8a6651ab88ed3d190cce6ef7",
+    "input_archive": "cache/binned_290x151.npz"
+  }
+}

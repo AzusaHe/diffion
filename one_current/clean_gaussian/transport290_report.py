@@ -400,13 +400,16 @@ def exports(study):
 
 
 def inject(root,html):
-    tab_ids="overview|noise-retests|ttt-290|inverse-derivatives|transport-290"
+    tab_ids="overview|noise-retests|ttt-290|inverse-derivatives|transport-290|pinn-workflows|cross-domain-290|jax-290"
     html=re.sub(r'<button data-tab="(?:'+tab_ids+r')">[^<]*</button>','',html)
     key='<button data-tab="accuracy">Accuracy</button>'
     experiments=('<button data-tab="noise-retests">Noise retest status</button>'
                  '<button data-tab="ttt-290">Test-time training</button>'
                  '<button data-tab="inverse-derivatives">Derivative inputs</button>'
-                 '<button data-tab="transport-290">PINN refinement</button>')
+                 '<button data-tab="transport-290">PINN refinement</button>'
+                 '<button data-tab="cross-domain-290">Clean ↔ noise transfer</button>'
+                 '<button data-tab="jax-290">JAX differentiable solver</button>'
+                 '<button data-tab="pinn-workflows">PINN workflows</button>')
     if html.count(key)!=1:
         raise ValueError("Expected exactly one master Accuracy view")
     html=html.replace(key,'<button data-tab="overview">Overview</button>'+key+experiments,1)

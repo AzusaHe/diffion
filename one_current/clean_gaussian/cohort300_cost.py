@@ -52,7 +52,7 @@ def cost_view(records):
         control("domain", "Test observations", [("", "Both domains"), ("Clean", "Clean"), ("Corrected Gaussian", "Corrected Gaussian")]),
         control("currents", "Currents per material", [("", "1 and 3"), (1, "1 current"), (3, "3 currents")]),
     ]
-    columns = ("Method", "Per test material", "D error", "t₊ RMSE", "Test observations", "Configuration", "Budget and stopping rule",
+    columns = ("Method", "Per test material", "D error", "t₊ RMSE", "t₊ relative L₂", "Test observations", "Configuration", "Budget and stopping rule",
                "Shared training", "Validation search", "Objective calls",
                "Device", "What the timer includes")
     headers = "".join(f'<th scope="col">{escape(c)}</th>' for c in columns)
@@ -60,13 +60,13 @@ def cost_view(records):
     for index, r in enumerate(records):
         if r["n"] not in (6, 300) or r["currents"] not in (1, 3) or r["domain"] not in ("Clean", "Corrected Gaussian"):
             raise ValueError(f"Invalid cost cohort for {r['method']}")
-        for key in ("seconds", "sd", "shared_s", "shared_sd", "setup_s", "setup_sd", "d_error_sd", "t_error_sd"):
+        for key in ("seconds", "sd", "shared_s", "shared_sd", "setup_s", "setup_sd", "d_error_sd", "t_error_sd", "t_relative_sd"):
             value = r.get(key)
             if value is not None and (not isfinite(value) or value < 0):
                 raise ValueError(f"Invalid {key} for {r['method']}")
         if r["seconds"] is None or r["seconds"] <= 0:
             raise ValueError(f"Expected a measured positive test time for {r['method']}")
-        for key in ("d_error", "t_error"):
+        for key in ("d_error", "t_error", "t_relative"):
             if not isfinite(r[key]) or r[key] < 0:
                 raise ValueError(f"Invalid paired {key} for {r['method']}")
         attrs = dict(record=index, cohort=r["n"], family=r["family"], method=r["method"], grid=r["grid"], domain=r["domain"],
@@ -81,7 +81,8 @@ def cost_view(records):
         rows.append(f'<tr {attributes}{hide}><th scope="row">{escape(r["method"])}<small>{escape(r["family"])}</small></th>'
                     f'<td>{duration(r["seconds"], r.get("sd"))}</td>'
                     f'<td>{error_value(r["d_error"], r.get("d_error_sd"), "%")}</td>'
-                    f'<td>{error_value(r["t_error"], r.get("t_error_sd"))}</td><td>{condition}</td>'
+                    f'<td>{error_value(r["t_error"], r.get("t_error_sd"))}</td>'
+                    f'<td>{error_value(r["t_relative"], r.get("t_relative_sd"), "%")}</td><td>{condition}</td>'
                     + "".join(f"<td>{escape(str(c))}</td>" for c in cells) + "</tr>")
     metric = control("metric", "Compare", [("seconds", "Time per test material"), ("shared", "Shared training time")])
     return f"""<section class="view" id="cost" aria-labelledby="cost-title">
@@ -94,7 +95,7 @@ def cost_view(records):
       <section class="figure-box cost-trade" aria-labelledby="trade-heading"><h3 id="trade-heading">Time versus accuracy</h3>
       <p>Each point pairs mean time per test material with the median property error over the materials’ observed concentration ranges.
       For three independently trained models, the point uses the mean of the three timings and the three cohort medians.
-      Points toward the lower left give lower error in less time.</p>
+      Points toward the lower left give lower error in less time. Select a point to see its t₊ relative L₂ error alongside RMSE.</p>
       <div class="trade-legend" aria-label="Method families">
       <span><i style="--family-color:#176787"></i>Inverse models</span><span><i style="--family-color:#a54a17"></i>Test-time training</span>
       <span><i style="--family-color:#76528b"></i>PINN refinement</span><span><i style="--family-color:#14745e"></i>Numerical methods</span></div>

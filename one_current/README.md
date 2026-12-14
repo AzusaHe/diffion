@@ -1,5 +1,10 @@
 # One randomly selected current per material
 
+Start with the [current study and reproduction guide](publication/README.md)
+for the paper, constrained hybrid solver, test scores, figures and generation
+timings. The [interactive benchmark](clean_gaussian/README.md) also covers
+multiple currents, additional initializations and the experimental cases.
+
 The reported experiment lives in `random/`. It fixes one random draw for each
 material and uses the same observation for the MLP, FNO, test-time training, all
 PINN variants and the full-model optimizers. The seed is 236. The low, middle

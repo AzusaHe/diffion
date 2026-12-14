@@ -1,0 +1,146 @@
+{
+  "objective": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+  "domain": "gaussian_noisy",
+  "currents": 1,
+  "architecture": "fno",
+  "seed": 2,
+  "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+  "baseline_manifest_sha256": "98419e45091363b07a1c0522d64890213ea49a66ca619a1a77201efe49ab6c4e",
+  "fingerprint": {
+    "objective": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+    "domain": "gaussian_noisy",
+    "currents": 1,
+    "architecture": "fno",
+    "seed": 2,
+    "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+    "baseline_manifest_sha256": "98419e45091363b07a1c0522d64890213ea49a66ca619a1a77201efe49ab6c4e"
+  },
+  "loss": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+  "curve_points": 301,
+  "n_space": 290,
+  "n_time": 151,
+  "epochs": 100,
+  "batch_size": 64,
+  "parameters": 65741,
+  "train_s": 218.72960739998962,
+  "test_s": 0.19014765000029002,
+  "test_repeats": 10,
+  "test_batch": 128,
+  "best_epoch": 93,
+  "best_val_curve_loss": 0.026743464171886444,
+  "n_train": 1402,
+  "n_val": 156,
+  "n_test": 389,
+  "input_rms": [
+    [
+      0.2130950689315796
+    ],
+    [
+      0.17658059298992157
+    ]
+  ],
+  "checkpoint_sha256": "81a2157960aa61f577803a0cc8cb904dd0870719c6c802d1504ab04a30640ff5",
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "scheduler": "CosineAnnealingLR per batch",
+  "torch_version": "2.1.0",
+  "device": "NVIDIA GeForce RTX 4090",
+  "tf32": false,
+  "source": {
+    "dataset_revision": "corrected_grid_native_v1",
+    "source_grid": [
+      290,
+      151
+    ],
+    "source_folder": "Corrected_noisy_data/290_151_noised",
+    "source_sha256": "bfcae21023fd9341f1eeefc02a7972c13fc861b84eee69fec7aefe5edd1781dd",
+    "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+    "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+    "input_archive": "cache/corrected_noisy_supervised/290x151/inputs.npz"
+  },
+  "model": {
+    "module_file": "learn.py",
+    "class_name": "FNO",
+    "constructor_kwargs": {
+      "currents": 1
+    },
+    "lift_channels": [
+      6,
+      11
+    ],
+    "padding_time_space": [
+      3,
+      4
+    ],
+    "fourier_blocks": 4,
+    "spectral_channels": 11,
+    "retained_modes_time_space": [
+      5,
+      6
+    ],
+    "spectral_weight_banks_per_block": 2,
+    "pointwise_kernel": [
+      1,
+      1
+    ],
+    "projection_channels": [
+      11,
+      22
+    ],
+    "pooling": "concatenated masked spatial-temporal mean and maximum",
+    "dense_layer_sizes": [
+      44,
+      128,
+      8
+    ],
+    "activation": "GELU after Fourier blocks 1 through 3, after projection, and after dense 128."
+  },
+  "inputs": {
+    "tensor_order": [
+      "batch",
+      "channels",
+      "time",
+      "space"
+    ],
+    "shape_without_batch": [
+      6,
+      151,
+      290
+    ],
+    "channel_order": "all k concentration deviations, k velocities, k validity masks, k times, k iotas, then shared x",
+    "concentration_offset": 1.0,
+    "concentration_deviation_rms": [
+      0.2130950689315796
+    ],
+    "velocity_rms": [
+      0.17658059298992157
+    ],
+    "rms_fit_split": "train",
+    "time_divisor": 1.070154577883472,
+    "dimensionless_iota_divisor": 5.0,
+    "x_coordinate": "linspace(0,1,n_space), endpoints included",
+    "invalid_values": "zero concentration deviation, velocity, time and frame mask; retain current and x"
+  },
+  "outputs": {
+    "raw": "eight logits; apply sigmoid to obtain normalized coefficients",
+    "order": [
+      "D_0",
+      "D_1",
+      "D_2",
+      "D_3",
+      "t_plus_0",
+      "t_plus_1",
+      "t_plus_2",
+      "t_plus_3"
+    ]
+  },
+  "baseline_manifest": "trained_models/grid_290x151/gaussian_noisy/1_current/seed_2/fno/manifest.json",
+  "entrypoint": "curve_loss_290.py",
+  "trainer_sha256": "dea8aa68f00384998f86ce1b974a0825958b52262012fc20f28f576093a75cac",
+  "validation_selection": "Earliest minimum validation curve loss",
+  "train_history": "Sample-weighted pre-update minibatch terms over the shuffled training epoch",
+  "normalization": "Curve bounds from selected valid observations; intersect c_nd with [0,2]",
+  "evaluation_archive": "curve_loss_290_results/seed2/gaussian_noisy__1__fno.npz",
+  "shuffle_seed": 3
+}

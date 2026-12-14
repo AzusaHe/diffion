@@ -1,0 +1,43 @@
+{
+  "theta": [
+    0.9549140301837886,
+    0.6674679488315947,
+    0.0030017079136657916,
+    0.04285858325361374,
+    0.4615275726284187,
+    0.5770261192314678,
+    0.022986838583916966,
+    0.6834009250606324
+  ],
+  "initial_rmse_m": 0.0819153730742541,
+  "optimizer_rmse_m": 0.020022043549164977,
+  "time_s": 0.7267408999614418,
+  "calls": 500,
+  "invalid_evals": 0,
+  "stop_reason": "used_budget",
+  "compile_s": 0.0016840000171214342,
+  "solver_s": 0.6979782010894269,
+  "max_wall_s": 300,
+  "max_calls": 500,
+  "target_rmse_m": 0.00030000000000000003,
+  "discretization": "linearly implicit midpoint with 580 simulation cells",
+  "case_id": "cell_a_cp9",
+  "start": "center",
+  "method": "nm",
+  "theta0": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "input_sha256": "c897052b78fe4dea5be2892db5a841983ac4feae7a72fc6853d8b15cce4a3296",
+  "code_sha256": "5704adee9478ae91535529acca250641c16b9e0512c1a09614579c3011ef8f93",
+  "seed": null,
+  "n_measured": 6289,
+  "positive_scans": 19,
+  "fit_rmse_m": 0.020022043549164977
+}

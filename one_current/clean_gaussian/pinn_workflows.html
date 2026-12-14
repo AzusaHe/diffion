@@ -1,0 +1,68 @@
+<section class="panel pinn-workflows" aria-labelledby="workflow-heading">
+  <h2 id="workflow-heading">PINN workflows</h2>
+  <p>Each PINN fits one material. The field networks describe how concentration <i>c</i> and, in some methods, velocity <i>v</i> vary in space and time. The eight material coefficients <b>θ</b> set the shapes of the property curves, four for diffusivity <i>D</i>(<i>c</i>) and four for transference number <i>t</i><sub>+</sub>(<i>c</i>).</p>
+
+  <h3>From observations to material properties</h3>
+  <ol class="workflow-steps workflow-overview" aria-label="Inputs, fit and evaluation">
+    <li><strong>Observe the material</strong><p>Use concentration profiles at one current or the triplet containing it. Reconstruct velocity targets from successive concentration profiles when the method uses them.</p></li>
+    <li><strong>Choose a start and refine</strong><p>Initialize θ, then follow a training schedule below. Field networks take position, time and applied current as inputs. All selected currents share the same θ.</p></li>
+    <li><strong>Score the two curves</strong><p>Compare the fitted <i>D</i>(<i>c</i>) and <i>t</i><sub>+</sub>(<i>c</i>) with the true curves over this material’s observed concentration range. Accuracy reports relative L₂ error for <i>D</i> and RMSE for <i>t</i><sub>+</sub>.</p></li>
+  </ol>
+
+  <h3>Standard vs. data-first + correction on the 290 × 151 grid</h3>
+  <p>Both methods fit observed concentration and reconstructed velocity. The physics loss measures salt conservation, volume balance and wall flux. Choose a budget to see exactly when fields and coefficients change.</p>
+  <div class="workflow-budget">
+    <fieldset class="workflow-switch">
+      <legend>PINN updates per material</legend>
+      <label><input type="radio" name="pinn-workflow-budget" value="500" checked> 500 updates</label>
+      <label><input type="radio" name="pinn-workflow-budget" value="400"> 400 updates</label>
+    </fieldset>
+    <p class="report-caption"><span data-budget="500">300-material study and eight-material pilot.</span><span data-budget="400">Eight-material pilot.</span> Each FNO + TTT start adds up to 150 upstream adaptation updates, counted separately here.</p>
+    <section class="workflow-lane">
+      <h4>Standard PINN</h4>
+      <ol class="workflow-steps" aria-label="Standard PINN training">
+        <li><small><span data-budget="500">500</span><span data-budget="400">400</span> Adam updates</small><strong>Train fields and θ jointly</strong><p>Update the concentration net, velocity net and eight coefficients together from the first step to the last. The observation loss has weight 1 and each physics term has weight 100.</p></li>
+      </ol>
+    </section>
+    <section class="workflow-lane">
+      <h4>Data-first + correction</h4>
+      <ol class="workflow-steps" aria-label="Data-first plus correction training phases">
+        <li><small><span data-budget="500">236</span><span data-budget="400">189</span> updates</small><strong>Fit the base fields</strong><p>Train the two field nets on concentration and reconstructed velocity. Hold θ at its start.</p></li>
+        <li><small><span data-budget="500">139</span><span data-budget="400">111</span> updates</small><strong>Fit fields and θ jointly</strong><p>Add physics, then update both base nets and θ. The observation weight is 0.01 and each physics weight is 1.</p></li>
+        <li><small><span data-budget="500">125</span><span data-budget="400">100</span> updates</small><strong>Freeze the base and add corrections</strong><p>Train two new nets, Δ<i>c</i> and Δ<i>v</i>, plus θ. Add each correction to its frozen base field.</p></li>
+      </ol>
+      <p class="workflow-weight"><b>What changes with <i>w</i>?</b> Each branch starts from the same base at update <span data-budget="500">375</span><span data-budget="400">300</span>. In the last phase, <i>w</i> multiplies the combined <i>c</i> and <i>v</i> observation loss. Each physics term retains weight 1. The <span data-budget="500">300-material comparison tests 0.01, 1 and 100</span><span data-budget="400">400-update pilot tests 1 and 100</span>.</p>
+    </section>
+  </div>
+  <p class="report-section-links"><a href="#transport-290">290-grid PINN results</a> <a href="#cv-budget">400 vs. 500 updates</a></p>
+
+  <h3>How the earlier PINN structures differ</h3>
+  <p>Read each row from the source of its base field to its final update. In the equal-budget comparison, the 1,000 updates include prefit, correction and any TTT. A 150-update TTT start leaves 850 updates for the PINN.</p>
+  <dl class="workflow-methods">
+    <div><dt>Standard</dt><dd><b>Start → joint fit</b>Train the field network or networks and θ together. In the coarse value-only comparison, concentration supplies the observation loss even in the two-network version.</dd></div>
+    <div><dt>Staged</dt><dd><b>Fit concentration → physics warmup → joint fit</b>Hold θ fixed through the concentration fit and physics warmup. Release θ for the final joint fit. Here <i>w</i> = 1 or 100 weights the physics residuals.</dd></div>
+    <div><dt>Data-first</dt><dd><b>Fit observed fields → joint fit</b>Fit <i>c</i> and reconstructed <i>v</i> with θ fixed. Then update both fields and θ using observations and physics. The fine-grid variant uses this same schedule on a finer observation grid.</dd></div>
+    <div><dt>Two-stage · frozen fields</dt><dd><b>Fit observed fields → freeze fields → fit θ only</b>The first phase fits <i>c</i> and reconstructed <i>v</i>. During the physics fit, only the eight material coefficients can move.</dd></div>
+    <div><dt>Data-first + correction</dt><dd><b>Fit observed fields → joint fit → additive correction</b>Freeze the jointly fitted base fields. The final phase updates Δ<i>c</i>, Δ<i>v</i> and θ against observations and physics.</dd></div>
+    <div><dt>Solver + correction</dt><dd><b>Forward solve at starting θ → fit solver fields → additive correction</b>Fit the base fields to a simulation at the FNO + TTT start, with θ fixed. Freeze that base and fit Δ<i>c</i>, Δ<i>v</i> and θ to the observed fields and physics. Here <i>w</i><sub>D</sub> = 0.01 or 1 weights the observation loss.</dd></div>
+    <div><dt>CNN → staged PINN</dt><dd><b>Native-grid CNN prediction → field fit → physics warmup → joint fit</b>The pretrained CNN supplies the initial θ. The equal-budget study uses 143 field updates, 286 warmup updates and 571 joint updates on six eligible materials.</dd></div>
+  </dl>
+  <p class="report-section-links"><a href="#accuracy">All accuracy</a> <a href="#noise-retests">Corrected-noise retest coverage</a></p>
+
+  <h3>Other choices that change a run</h3>
+  <details><summary>One field network or two?</summary>
+    <p>The <b>c-only</b> build learns a concentration field. It integrates the field’s time derivative to recover total salt flux and derives velocity using the trial material properties. The <b>c and v</b> build learns velocity with a second network. Where velocity supervision is used, its target is reconstructed from observed concentration for that current.</p>
+    <p>The wider 290-grid model uses <b>3 → 44 → 47 → 46 → 1</b> for each field, with 4,546 parameters per net and tanh hidden layers. The additive nets use the same widths with a sine first layer and tanh thereafter. A joint or correction phase trains 9,100 parameters, including θ.</p>
+    <p><a href="#cv-width">Field network width comparison</a></p>
+  </details>
+  <details><summary>What do the start and the curve anchor do?</summary>
+    <p>The center start sets all eight normalized coefficients to 0.5. A plain FNO predicts θ from the observations. FNO + TTT first adapts a copy of the inverse network to this material’s conservation residual, then passes its prediction to the PINN.</p>
+    <p>In the 500-update anchor comparison, α = 1 penalizes the mean relative L₂ drift of the two property curves from <b>that run’s own starting curves</b> across the observed range. A center run therefore uses the center curves as its reference. With α = 0 the penalty is off. The derivative-input FNO start was evaluated at α = 0.</p>
+    <p><a href="#ttt-290">Test-time training results</a></p>
+  </details>
+  <details><summary>Where do observation derivatives enter?</summary>
+    <p><b>Derivative loss</b> adds spatial-slope targets for <i>c</i> and reconstructed <i>v</i> to the field-network objective in the earlier two-network experiments. The value-only arm omits those targets. The 290-grid workflows above use field values and physics.</p>
+    <p><b>Derivative inputs</b> give an inverse network four extra features per current (<i>c</i><sub>t</sub>, <i>c</i><sub>x</sub>, <i>c</i><sub>xx</sub> and <i>v</i><sub>x</sub>). An FNO trained with these features supplies another starting θ for the same 290-grid PINN.</p>
+    <p class="report-section-links"><a href="#derivatives">Derivative-loss results</a> <a href="#inverse-derivatives">Derivative-input results</a></p>
+  </details>
+</section>

@@ -421,7 +421,7 @@ def corrected_exports(payload):
 
 def add_corrected_view(root, html):
     start,end="/* BEGIN CORRECTED NOISE */","/* END CORRECTED NOISE */"
-    sources=("transport290_view.js","transport290_plots.js","transport290_overview.js",
+    sources=("transport290_view.js","transport290_plots.js","transport290_overview.js","native_tests290_view.js","native290_accuracy.js",
              "corrected_binned_view.js","noise_retest_labels.js","noise_retest_status.js","corrected_noise_view.js")
     script="\n".join((start,*((root/name).read_text(encoding="utf-8") for name in sources),end))
     html=transport290_report.inject(root,html)

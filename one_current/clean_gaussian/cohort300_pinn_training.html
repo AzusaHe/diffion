@@ -1,0 +1,38 @@
+<section class="view" id="pinn-training" aria-labelledby="pinn-training-title">
+  <h2 id="pinn-training-title">PINN training methods</h2>
+  <p class="intro">Each PINN fits one held-out material. On the 290 × 151 grid, the standard PINN and all three data-first + correction variants use <b>500 Adam updates per material</b>. The same schedules apply to clean and corrected Gaussian data at one and three currents.</p>
+
+  <h3>What gets fitted</h3>
+  <p>Two field networks take position, time and applied current as inputs. One predicts concentration <i>c</i> and the other predicts velocity <i>v</i>. The targets are observed concentration profiles and velocity reconstructed separately for each current from those profiles and their recorded times. All selected currents share eight material coefficients, θ, with four coefficients defining <i>D</i>(<i>c</i>) and four defining <i>t</i><sub>+</sub>(<i>c</i>). The PINN estimates these coefficients from the field observations and physics. The benchmark uses the material’s true curves to score the completed fit.</p>
+
+  <h3>Standard PINN · 500 joint updates</h3>
+  <p>From the chosen start, update both field networks and θ together. The combined observation loss fits measured <i>c</i> and reconstructed <i>v</i> with weight 1. Salt conservation, volume balance, and the boundary flux condition each have weight 100.</p>
+
+  <h3>Data-first + correction · 500 updates in three phases</h3>
+  <ol class="workflow" aria-label="Data-first and correction training stages">
+    <li><b>236 updates · Fit the fields</b>Hold θ at its initial value. Train the base concentration and velocity networks on the observation loss.</li>
+    <li><b>139 updates · Joint fit</b>Update both base networks and θ. Give the combined observation loss weight 0.01 and each physics term weight 1.</li>
+    <li><b>125 updates · Correct the fields</b>Freeze both base networks. Fit additive corrections Δ<i>c</i> and Δ<i>v</i> together with θ. Give the combined observation loss weight <i>w</i> and each physics term weight 1.</li>
+  </ol>
+  <p>The <b><i>w</i> = 0.01, 1 and 100</b> branches share the fit through update 375. Both correction networks initially output zero, so all three branches begin with the same fields and property curves. Increasing <i>w</i> gives agreement with the observations more influence during the final 125 updates.</p>
+
+  <details>
+    <summary>Field networks, learning rates and sampling</summary>
+    <p>Each base network has layer widths 3 → 44 → 47 → 46 → 1, with tanh hidden activations and a linear output, for 4,546 parameters per network. Each additive network uses the same widths and a sine first hidden layer followed by two tanh layers. Its amplitude and input scales are estimated from the base field residuals and held fixed during correction. A joint or correction update trains 9,092 network parameters and eight material logits.</p>
+    <div class="table-scroll" role="region" aria-label="Initial learning rates for 290-grid PINN fits" tabindex="0">
+      <table><thead><tr><th scope="col">Phase</th><th scope="col">Field learning rate</th><th scope="col">Material learning rate</th></tr></thead>
+        <tbody><tr><td>Standard · joint</td><td>0.001</td><td>0.0001</td></tr>
+          <tr><td>Data-first · field prefit</td><td>0.001</td><td>Frozen</td></tr>
+          <tr><td>Data-first · joint</td><td>0.0001</td><td>0.001</td></tr>
+          <tr><td>Correction · additive fields and θ</td><td>0.001</td><td>0.001</td></tr></tbody></table>
+    </div>
+    <p>Adam uses β₁ = 0.9, β₂ = 0.999 and ε = 10<sup>−8</sup>, with zero weight decay. Each phase has its own cosine learning-rate schedule toward 1% of its initial rate. The physics loss samples 64 residual points per current per update. The concentration observation loss uses two quadrature points per spatial bin.</p>
+  </details>
+
+  <h3>How the start and curve anchor enter training</h3>
+  <p><b>Center</b> sets all eight normalized material coefficients to 0.5. <b>FNO</b> initializes them from a pretrained model. <b>FNO + TTT</b> adapts that model to the individual material for 150 upstream updates before the 500-update PINN fit. <b>Derivative-input FNO</b> also receives <i>c</i><sub>t</sub>, <i>c</i><sub>x</sub>, <i>c</i><sub>xx</sub> and <i>v</i><sub>x</sub> when predicting the initial coefficients. The separately labeled clean <b>20 × 13 initializer</b> supplies an archived FNO + TTT start to a PINN that fits 290 × 151 observations.</p>
+  <p>With <b>Curve anchor = Own start</b>, the PINN adds the mean of the two relative L₂ distances from its current property curves to that run’s initial curves, with weight 1. It measures this drift at 301 concentrations over the material’s observed interval. With <b>Off</b>, the anchor weight is zero. The derivative-input and archived starts were tested with the anchor off.</p>
+
+  <p>Accuracy is evaluated against the true curves on each material’s observed concentration range. The plots show <i>D</i> relative L₂ and <i>t</i><sub>+</sub> RMSE. The tables also give <i>t</i><sub>+</sub> relative L₂. <a href="#pinn290">290 × 151 PINN results</a> · <a href="#cost">Computation cost</a></p>
+  __PILOT__
+</section>

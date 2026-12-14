@@ -1,0 +1,66 @@
+{
+  "objective": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+  "domain": "gaussian_noisy",
+  "currents": 3,
+  "architecture": "conv_mlp",
+  "seed": 1,
+  "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+  "baseline_manifest_sha256": "eb2ee6ec25bb208a0c8b4285556cfdd420b5401a468643ad30fabba723df5eac",
+  "fingerprint": {
+    "objective": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+    "domain": "gaussian_noisy",
+    "currents": 3,
+    "architecture": "conv_mlp",
+    "seed": 1,
+    "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+    "baseline_manifest_sha256": "eb2ee6ec25bb208a0c8b4285556cfdd420b5401a468643ad30fabba723df5eac"
+  },
+  "loss": "observed_curve_D_relative_L2_squared_plus_t_MSE_v1",
+  "curve_points": 301,
+  "n_space": 290,
+  "n_time": 151,
+  "epochs": 100,
+  "batch_size": 64,
+  "parameters": 67759,
+  "train_s": 9.254032399971038,
+  "test_s": 0.009210560002247802,
+  "test_repeats": 10,
+  "test_batch": 128,
+  "best_epoch": 85,
+  "best_val_curve_loss": 0.04493348300457001,
+  "n_train": 1402,
+  "n_val": 156,
+  "n_test": 389,
+  "input_rms": [
+    [
+      0.2130950689315796,
+      0.17760920524597168,
+      0.2687017023563385
+    ],
+    [
+      0.17658059298992157,
+      0.1195606216788292,
+      0.24903865158557892
+    ]
+  ],
+  "checkpoint_sha256": "05ccc81e3c2f150e7b02ce9f2fb0d0e107d3bd10f5ca5826fcfceb2cdd2db237",
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "scheduler": "CosineAnnealingLR per batch",
+  "torch_version": "2.1.0",
+  "device": "NVIDIA GeForce RTX 4090",
+  "tf32": false,
+  "source": {
+    "dataset_revision": "corrected_grid_native_v1",
+    "source_grid": [
+      290,
+      151
+    ],
+    "source_folder": "Corrected_noisy_data/290_151_noised",
+    "source_sha256": "bfcae21023fd9341f1eeefc02a7972c13fc861b84eee69fec7aefe5edd1781dd",
+    "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+    "input_sha256": "fd1ad078648b07f34738e1237f71464ade38ce4caceca069e0730fbbbc8793ee",
+    "input_archive": "cache/corrected_noisy_supervised/290x151/inputs.npz"
+  }
+}

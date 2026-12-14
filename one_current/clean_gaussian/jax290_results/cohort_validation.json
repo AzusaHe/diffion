@@ -1,0 +1,14 @@
+{
+  "clean": {
+    "materials": 300,
+    "ordered_source_files_sha256": "065791912e43a230817ade4722c3249d0acd962e38a30c25afe6d738b1cc8fd1",
+    "valid_frames_min": 3,
+    "valid_frames_max": 151
+  },
+  "gaussian_noisy": {
+    "materials": 300,
+    "ordered_source_files_sha256": "292a47806fc2110b82f59fa3c535aa55ab63c699da5e24f7cc8a85cb931f9c72",
+    "valid_frames_min": 3,
+    "valid_frames_max": 151
+  }
+}

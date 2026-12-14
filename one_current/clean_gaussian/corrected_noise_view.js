@@ -137,7 +137,7 @@ function revisionAccuracy(){
     const selected=byId("family").value,heading=title("Observed-range accuracy · corrected Gaussian inputs");
     const refinements=DB.corrected_noisy.derivative_free_current_counts.length?fineAccuracy():"";
     const low=binnedAccuracy(), pilots=(!selected||selected===groupNames[2])&&DB.fine_cv?.rows.some(r=>r.domain===dom())?cvAccuracy():"";
-    if(selected===groupNames[1]&&refinements)return heading+refinements+'<button class="export" onclick="downloadEqualBudget()">Download all Accuracy results (CSV)</button>';
+    if(selected===groupNames[1]&&refinements)return heading+refinements+native290Accuracy()+'<button class="export" onclick="downloadEqualBudget()">Download all Accuracy results (CSV)</button>';
     if(selected&&selected!==groupNames[0])return heading+((transportAccuracy()+pilots+low)||'<p>The selected method family is awaiting evaluation on the corrected observations.</p>')+'<button class="export" onclick="downloadEqualBudget()">Download all Accuracy results (CSV)</button>';
     const rows=revisionSlugs.map(s=>{
         const pair=[1,3].map(n=>run(s,n)),samples=pair.map(observations);
@@ -204,11 +204,11 @@ function revisionCost(){
         revisionTable(["Optimizer · start","Currents","Start per material","Worker fit per material","Total per material","One-time FNO training"],
             fineRows().map(r=>[fineLabel(r),r.currents,ms(r.initialization_s_per_material),ms(r.fit_s_per_material),ms(r.pipeline_s_per_material),ms(r.shared_prior_training_s)]))+
             '<button class="export" onclick="downloadFineCsv()">Download derivative-free accuracy and cost (CSV)</button>':"";
-    if(byId("family").value===groupNames[1]&&refinements)return h+refinements;
+    if(byId("family").value===groupNames[1])return h+refinements+zirongCost();
     if(byId("family").value&&byId("family").value!==groupNames[0])return h+((transportCost()+binnedCost())||'<p>Completed corrected fits for this family will appear here.</p>');
     return h+'<p>Seed 0. Fit time includes validation and saving the epoch states. Scoring the frozen epoch states on train and test data is timed separately. Inference uses prepared inputs in batches of 128, averaged over ten full passes and divided by 389 materials.</p>'+
         revisionTable(["Network and grid","Currents","Device","Parameters","Fit time","Epoch diagnostics","Infer 389 materials","Inference per material","Selected epoch"],
-            revisionSlugs.flatMap(s=>[1,3].map(n=>{const r=run(s,n);return [names[s],n,r.meta.device,r.meta.parameters.toLocaleString("en-US"),ms(r.training),ms(r.meta.epoch_evaluation_s),ms(r.meta.test_s),ms(r.per_s),r.meta.best_epoch];})))+revisionExportButton()+(byId("family").value?'':refinements)+transportCost()+binnedCost();
+            revisionSlugs.flatMap(s=>[1,3].map(n=>{const r=run(s,n);return [names[s],n,r.meta.device,r.meta.parameters.toLocaleString("en-US"),ms(r.training),ms(r.meta.epoch_evaluation_s),ms(r.meta.test_s),ms(r.per_s),r.meta.best_epoch];})))+revisionExportButton()+(byId("family").value?'':refinements)+zirongCost()+transportCost()+binnedCost();
 }
 
 function revisionGrids(){
@@ -247,6 +247,20 @@ function revisionProtocol(){
 function renderNoiseRevision(){
     revisionNotice();
     retestLink();
+    if(tab==="cross-domain-290" || tab==="jax-290"){
+        byId("domain").parentElement.hidden=true;
+        byId("content").innerHTML='<section class="panel">'+(tab==="cross-domain-290"?crossDomain290():jaxSolver290())+'</section>';
+        if(tab==="cross-domain-290" && byId("crossSeed")){
+            byId("crossSeed").onchange=e=>{crossSeed=Number(e.target.value);render();};
+            byId("crossSize").onchange=e=>{crossSize=Number(e.target.value);render();};
+        }
+        return true;
+    }
+    if(tab==="pinn-workflows"){
+        byId("domain").parentElement.hidden=true;
+        byId("content").replaceChildren(byId("pinn-workflow-template").content.cloneNode(true));
+        return true;
+    }
     if(tab==="noise-retests"){
         byId("domain").parentElement.hidden=true;
         byId("content").innerHTML='<section class="panel noise-retests">'+showNoiseRetests()+'</section>';
@@ -278,7 +292,7 @@ function renderNoiseRevision(){
     const corrected=revisionCorrected(),noise=tab==="noise";
     if(!corrected&&!noise&&tab!=="protocol"){
         if(tab==="cost"&&DB.transport290){
-            byId("content").innerHTML='<section class="panel">'+showCost()+transportCost()+'</section>';
+            byId("content").innerHTML='<section class="panel">'+showCost()+zirongCost()+transportCost()+'</section>';
             return true;
         }
         return false;

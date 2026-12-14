@@ -73,6 +73,11 @@ function transportOverview() {
             ' ('+cleanCount+' clean, '+(adaptation.length-cleanCount)+' noisy). <a href="#ttt-290">See adaptation results</a>.</p>';
     }
 
+    if (DB.cross290?.rows.length) {
+        h += '<section class="ov-section"><h3>FNO and CNN-MLP · clean ↔ corrected Gaussian transfer</h3>'+
+            transferComparison290(300,0)+'<p><a href="#cross-domain-290">Compare training seeds, all 389 materials and same-domain controls</a></p></section>';
+    }
+
     function value(row, baseline = false) {
         if (!row) return '<td aria-label="Result unavailable">—</td>';
         const {D, t, baseline_D, baseline_t} = score(row);
@@ -139,6 +144,7 @@ function transportOverview() {
     }
     h += '<section class="ov-section"><h3>Explore the benchmark</h3><nav class="report-section-links ov-links" aria-label="Benchmark comparisons">'+
         '<a href="#accuracy">All methods and accuracy</a><a href="#grids">Supervised models by grid size</a>'+
+        '<a href="#cross-domain-290">Clean ↔ noise transfer</a><a href="#jax-290">JAX differentiable solver</a>'+
         '<a href="#fine-grid">Bayesian optimization, Nelder–Mead and CMA-ES</a><a href="#cost">Compute cost</a></nav>';
     if (study.summary_csv || study.materials_gz) {
         h += '<div class="ov-downloads">';

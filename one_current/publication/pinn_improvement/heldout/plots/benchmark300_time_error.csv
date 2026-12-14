@@ -1,0 +1,19 @@
+method,currents,n_error,mean_s,D_pct,t_RMSE,timing
+fno,1,300,0.0004357609768568091,9.422469629844958,0.06603814886687434,FNO batch inference over 389
+weak,1,300,0.008831450976890746,5.731439364195525,0.04000153297257807,FNO batch inference over 389 + mean optimization over 300
+baseline,1,300,3.945302839643044,9.326783861667987,0.06678160297507758,FNO batch inference over 389 + mean optimization over 300
+balance_joint,1,300,1.680389175643527,5.775624672733473,0.04034377660532129,FNO batch inference over 389 + mean optimization over 300
+fno_diffusion,1,300,2.161563607310186,9.38263728950085,0.06622805070133835,FNO batch inference over 389 + mean optimization over 300
+balance_diffusion,1,300,2.172793106976895,5.847949676245241,0.03930083982742795,FNO batch inference over 389 + mean optimization over 300
+ttt,1,300,0.2440505478670581,48.677493982169175,0.15759351725693485,FNO batch inference over 389 + batched TTT over 389
+nm,1,300,1.3891976286469663,4.080508628343134,0.027886429776492916,Learned initialization plus CPU optimization. Worker compilation and data preparation are excluded.
+jax,1,300,86.98108261697735,0.31326142526358636,0.0018851578982985412,Learned initialization plus CPU optimization. Worker compilation and data preparation are excluded. Per-material wall times include CPU contention from concurrent fits.
+fno,3,300,0.00044254375323006805,12.987783794192856,0.07545641982583955,FNO batch inference over 389
+weak,3,300,0.027079480753014733,6.232914088035427,0.04823340269176681,FNO batch inference over 389 + mean optimization over 300
+baseline,3,300,2.689724033756377,13.272074955590647,0.07515566410864852,FNO batch inference over 389 + mean optimization over 300
+balance_joint,3,300,2.680248864752984,6.439805347250298,0.048066690251961613,FNO batch inference over 389 + mean optimization over 300
+fno_diffusion,3,300,3.2019973770863692,13.083206772832476,0.07433533052948639,FNO batch inference over 389 + mean optimization over 300
+balance_diffusion,3,300,3.231417323419709,6.156492459988706,0.048374026129775344,FNO batch inference over 389 + mean optimization over 300
+ttt,3,300,0.4951568658611196,47.14872835895763,0.12095091930653917,FNO batch inference over 389 + batched TTT over 389
+nm,3,300,4.009538109753554,5.279117195869018,0.039258534520735286,Learned initialization plus CPU optimization. Worker compilation and data preparation are excluded.
+jax,3,300,247.00545766008727,0.17324426507837332,0.001244404878195669,Learned initialization plus CPU optimization. Worker compilation and data preparation are excluded. Per-material wall times include CPU contention from concurrent fits.

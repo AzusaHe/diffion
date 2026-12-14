@@ -1,0 +1,2 @@
+# Preserve the original CSV bytes verified by completion_manifest.json.
+*.csv -text whitespace=cr-at-eol

@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "modes": 8,
+    "nq": 6,
+    "sqrt": true,
+    "drop": 0,
+    "prior": 0.0001
+  },
+  "split": "test",
+  "n": 389,
+  "observations": "Corrected Gaussian native 290 x 151. Use all valid frames, project onto conserved spatial mean, enforce exact initial state.",
+  "timing": "Single-threaded CPU wall seconds per inverse fit, including all matrix assembly, excluding cached FNO inference, I/O and scoring.",
+  "hashes": {
+    "heldout.py": "af3566552ce589d280b59a50a48027c537b0f709316beca524ca93df41804dea",
+    "weak_fit.py": "3134ddf2a32dedd863ef1b028d55755edd8152f3f0f8a46f7584cd9c59d93e8a",
+    "experiment.py": "73678598b05bf715d87b489f8498a70b65e70307ae5f796909c822c3ef89f687",
+    "jax_reference.py": "624b6eda517c93b8291b6c39250a5c3c332184d34c00a815f66e0a8345f448b7",
+    "material_index.npz": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+    "heldout_weak.csv": "48b0fd70233430f4dd93f89a51e48b5d1734c161c9c503b2d0656f3ec15a6db6"
+  }
+}

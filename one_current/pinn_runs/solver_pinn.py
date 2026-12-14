@@ -98,8 +98,21 @@ def _sqrt_time(t, tmax):
     return torch.where(pos, torch.sqrt(torch.where(pos, t, torch.ones_like(t)) / tmax), torch.zeros_like(t))
 
 
+def initial_concentration(p, x):
+    """Fixed measured PCHIP on equal bin centers, or the uniform synthetic initial condition."""
+    if "initial_c_pchip" not in p:
+        return 1.0
+    coefficients = p["initial_c_pchip"].detach()
+    bins = coefficients.shape[1] + 1
+    coordinate = (bins * x - 0.5).clamp(0, bins - 1)
+    interval = coordinate.floor().long().clamp_max(bins - 2)
+    local = coordinate - interval
+    a, b, c, d = coefficients.index_select(1, interval.reshape(1)).squeeze(1).unbind()
+    return ((a * local + b) * local + c) * local + d
+
+
 def c_point(p, x, t, io, tmax, vs=None):
-    """c = 1 + s N(x, s, i) (initial condition c = 1 built in).  With vs (the v scale) given, the wall fluxes are
+    """c = c_initial(x) + s N(x, s, i). With vs (the v scale) given, the wall fluxes are
     built in too: c = B + phi0(x) (a0 - B_x(0)) + phi1(x) (a1 - B_x(1)), where B is the plain network,
     phi0, phi1 are boundary-layer bumps (width s) with phi0'(0) = 1, phi1'(1) = 1 and zero value at both walls
     and zero slope at the far wall, and a0, a1 are the wall slopes that make J(0) = J(1) = i for the current
@@ -107,7 +120,7 @@ def c_point(p, x, t, io, tmax, vs=None):
     s = _sqrt_time(t, tmax)
 
     def base(xx):
-        return 1.0 + s * _net(p, "c", torch.stack([2 * xx - 1, 2 * s - 1, io / 5.0]))
+        return initial_concentration(p, xx) + s * _net(p, "c", torch.stack([2 * xx - 1, 2 * s - 1, io / 5.0]))
     if vs is None:
         return base(x)
     th = torch.sigmoid(p["phi"])

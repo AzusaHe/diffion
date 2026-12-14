@@ -1,0 +1,34 @@
+{
+  "parent_protocol_sha256": "d4bda3ea7d044e888a2d001dd176d621971f3e381202f1789261e03c20ba5f77",
+  "settings": {
+    "lr": 1.0,
+    "max_iter": 1,
+    "history_size": 50,
+    "tolerance_grad": 1e-07,
+    "tolerance_change": 1e-09,
+    "line_search_fn": "strong_wolfe"
+  },
+  "ids": [
+    16,
+    23,
+    24,
+    31,
+    40,
+    77,
+    78,
+    86
+  ],
+  "device": "NVIDIA GeForce RTX 4090",
+  "torch": "2.1.0",
+  "tf32": false,
+  "interval": 25,
+  "additional_iterations": 500,
+  "cumulative_limit": 600,
+  "objective": "Unchanged full-batch concentration loss on the native corrected-noisy measurements.",
+  "initialization": "Saved weights after 2000 Adam and 100 L-BFGS updates. Prior file contains weights only; the new L-BFGS history starts empty. Within this run the optimizer history is preserved.",
+  "scoring": "Matched noiseless movie is scored only. Wall equals two 29-bin bands (20% total).",
+  "stop": "Stop after exhausted budget or a step returns unchanged parameters. Iterations count accepted changes.",
+  "timing": "Additional synchronized training time excludes scoring, I/O and checkpoints.",
+  "code_sha256": "f6b0e4ae30d2c7c5d7f9039fb3425acec1628d538a6259126ca86a1676f30f41",
+  "compatible_first_run_code": "233c9bac17b18bc4da7121a1507d6db40a44c8bd586466b8549da621cd48f676"
+}

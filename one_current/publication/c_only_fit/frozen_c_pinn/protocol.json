@@ -1,0 +1,97 @@
+{
+  "ids": [
+    16,
+    23,
+    24,
+    31,
+    40,
+    77,
+    78,
+    86
+  ],
+  "current_indices": [
+    [
+      4,
+      3,
+      6
+    ],
+    [
+      0,
+      1,
+      3
+    ],
+    [
+      2,
+      4,
+      7
+    ],
+    [
+      5,
+      6,
+      7
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      5,
+      1,
+      2
+    ],
+    [
+      2,
+      0,
+      6
+    ],
+    [
+      3,
+      2,
+      4
+    ]
+  ],
+  "data": "native corrected noisy 290x151; same original valid frames",
+  "stage": "Joint 500 production Adam updates, frozen concentration, fresh production-seeded velocity, 8 material logits.",
+  "frozen": "After 2000 Adam and 600 L-BFGS field-only updates; exact tensor equality verified after both inverse stages.",
+  "theta_starts": "Uniform .5 or corrected-noisy native FNO seed 0, same count of selected currents.",
+  "adam": {
+    "lr": 0.001,
+    "theta_lr": 0.0001,
+    "cosine_minimum": 0.01,
+    "points_per_current": 64,
+    "draw_seed": 0
+  },
+  "lbfgs": {
+    "lr": 1.0,
+    "max_iter": 1,
+    "history_size": 50,
+    "tolerance_grad": 1e-07,
+    "tolerance_change": 1e-09,
+    "line_search_fn": "strong_wolfe",
+    "limit": 100,
+    "salt_volume_points_per_current": 256,
+    "wall_times_per_current": 256,
+    "distribution": "Scrambled Sobol seed 91053+10*material_id+current_slot; uniform x, sqrt-time weighted"
+  },
+  "loss_weights": {
+    "data": 1.0,
+    "vdata": 1.0,
+    "pde": 100.0,
+    "vol": 100.0,
+    "bc": 100.0
+  },
+  "anchor_weight": 0,
+  "derivative_observation_weight": 0,
+  "independent_score": "2048 Sobol per current (seed 27641+10*material ID+slot); first 256 times at both walls. Same points for initial, Adam, L-BFGS and true-theta substitution.",
+  "scoring": "No clean c or true theta in optimizer. Noisy observed concentration bounds retained per material and current count.",
+  "times": "Per-arm training wall seconds, including optimizer and any CUDA graph setup, excluding evaluation and field preparation. No upstream c/FNO costs included.",
+  "data_index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "fno_sha256": "21ae2449594db2ca143d89d871fcac68c01aaeb705d27d8167e235aed521f7bc",
+  "solver_sha256": "be441ff3786c697482702f621f33d291fc4872134b4737973b498702869bde1e",
+  "code_sha256": "586248190f443f0b7d00a3c495600f6008bb7e49841ce6813d4e715cdad50c3f",
+  "torch": "2.1.0",
+  "device": "NVIDIA GeForce RTX 4090",
+  "dtype": "float32",
+  "tf32": false
+}

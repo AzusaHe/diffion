@@ -1,0 +1,221 @@
+{
+  "cases": [
+    {
+      "case_id": "cell_b_cp3",
+      "cell": "B",
+      "step": 3,
+      "nominal_r": 0.2,
+      "source": "Operando data/Cell B PEO-LiTFSI r0p20/cellB_3_CPdata.csv",
+      "source_sha256": "ddaff48aa5303a715609a58017dda106af8dadaac93ddd65a5b060092688f89e",
+      "actual_frames": 87,
+      "source_spatial_positions": 419,
+      "retained_spatial_positions": 385,
+      "x_reflected": true,
+      "retained_model_x": [
+        0.051401869158878566,
+        0.9485981308411215
+      ],
+      "signed_current_uA": 21.3,
+      "signed_current_density_mA_cm2": 0.29419889502762425,
+      "model_iota": 0.6057657939080604,
+      "length_m": 0.000596,
+      "area_cm2": 0.0724,
+      "time_scale_s": 35521.6,
+      "cp_first_last_s": [
+        123.0,
+        17984.0
+      ],
+      "first_last_timestamp": [
+        "2024-05-04 23:46:22",
+        "2024-05-05 04:44:03"
+      ],
+      "initial_field_mean_M": 2.9863895764204136,
+      "observed_c_M": [
+        2.432304870234226,
+        3.737560585291676
+      ],
+      "observed_c_nd": [
+        0.8107682900780753,
+        1.2458535284305585
+      ],
+      "voltage_diverged": false,
+      "impedance_quality": "within 10% of expected"
+    },
+    {
+      "case_id": "cell_b_cp6",
+      "cell": "B",
+      "step": 6,
+      "nominal_r": 0.2,
+      "source": "Operando data/Cell B PEO-LiTFSI r0p20/cellB_6_CPdata.csv",
+      "source_sha256": "d1e1df114034b97084b2b09643749fb7ec21098387a26430b0379aeefd42d86e",
+      "actual_frames": 9,
+      "source_spatial_positions": 419,
+      "retained_spatial_positions": 385,
+      "x_reflected": false,
+      "retained_model_x": [
+        0.0514018691588785,
+        0.9485981308411214
+      ],
+      "signed_current_uA": -85.3,
+      "signed_current_density_mA_cm2": -1.1781767955801103,
+      "model_iota": 2.4259071464956605,
+      "length_m": 0.000596,
+      "area_cm2": 0.0724,
+      "time_scale_s": 35521.6,
+      "cp_first_last_s": [
+        206.0,
+        1856.0
+      ],
+      "first_last_timestamp": [
+        "2024-05-05 09:05:25",
+        "2024-05-05 09:32:55"
+      ],
+      "initial_field_mean_M": 3.003479937822399,
+      "observed_c_M": [
+        2.2694403603839137,
+        4.130279480145012
+      ],
+      "observed_c_nd": [
+        0.7564801201279713,
+        1.3767598267150039
+      ],
+      "voltage_diverged": true,
+      "impedance_quality": "within 10% of expected"
+    },
+    {
+      "case_id": "cell_a_cp3",
+      "cell": "A",
+      "step": 3,
+      "nominal_r": 0.14,
+      "source": "Operando data/Cell A PEO-LiTFSI r0p14/cellA_3_CPdata.csv",
+      "source_sha256": "e409695acc622af95dca832b9a2c0e6731b21218a1b522ccf7eb8804b8119191",
+      "actual_frames": 21,
+      "source_spatial_positions": 336,
+      "retained_spatial_positions": 332,
+      "x_reflected": true,
+      "retained_model_x": [
+        0.05128205128205121,
+        0.9
+      ],
+      "signed_current_uA": 32.32,
+      "signed_current_density_mA_cm2": 0.44153005464480877,
+      "model_iota": 0.8420091248025526,
+      "length_m": 0.000552,
+      "area_cm2": 0.0732,
+      "time_scale_s": 30470.399999999998,
+      "cp_first_last_s": [
+        97.0,
+        10872.0
+      ],
+      "first_last_timestamp": [
+        "2024-05-04 00:12:10",
+        "2024-05-04 03:11:45"
+      ],
+      "initial_field_mean_M": 2.35793222714787,
+      "observed_c_M": [
+        1.3960899196868608,
+        3.6110513311985635
+      ],
+      "observed_c_nd": [
+        0.4653633065622869,
+        1.203683777066188
+      ],
+      "voltage_diverged": true,
+      "impedance_quality": "abnormally small or changing"
+    },
+    {
+      "case_id": "cell_a_cp9",
+      "cell": "A",
+      "step": 9,
+      "nominal_r": 0.14,
+      "source": "Operando data/Cell A PEO-LiTFSI r0p14/cellA_9_CPdata.csv",
+      "source_sha256": "1764efb171d7a21458f3a139bad3be43d060cb181149aa6717dd61ebd1ab3e51",
+      "actual_frames": 20,
+      "source_spatial_positions": 331,
+      "retained_spatial_positions": 331,
+      "x_reflected": false,
+      "retained_model_x": [
+        0.0512820512820512,
+        0.8974358974358976
+      ],
+      "signed_current_uA": -58.6,
+      "signed_current_density_mA_cm2": -0.8005464480874317,
+      "model_iota": 1.526662583955123,
+      "length_m": 0.000552,
+      "area_cm2": 0.0732,
+      "time_scale_s": 30470.399999999998,
+      "cp_first_last_s": [
+        67.0,
+        4219.0
+      ],
+      "first_last_timestamp": [
+        "2024-05-04 14:05:48",
+        "2024-05-04 15:15:00"
+      ],
+      "initial_field_mean_M": 2.3827215567152997,
+      "observed_c_M": [
+        1.344309432233066,
+        3.7383132577043456
+      ],
+      "observed_c_nd": [
+        0.44810314407768864,
+        1.2461044192347819
+      ],
+      "voltage_diverged": true,
+      "impedance_quality": "abnormally small or changing"
+    },
+    {
+      "case_id": "cell_g_cp3",
+      "cell": "G",
+      "step": 3,
+      "nominal_r": 0.08,
+      "source": "Operando data/Cell G PEO-LiTFSI r0p08/cellG_3_CPdata.csv",
+      "source_sha256": "2eb7066901acf009e7b4e92f6b47fe7c8d995b3bd9e161fd5bd03a479664f197",
+      "actual_frames": 26,
+      "source_spatial_positions": 482,
+      "retained_spatial_positions": 442,
+      "x_reflected": true,
+      "retained_model_x": [
+        0.050916496945010215,
+        0.9490835030549899
+      ],
+      "signed_current_uA": -58.6,
+      "signed_current_density_mA_cm2": -0.9579859408206637,
+      "model_iota": 2.1744125913231644,
+      "length_m": 0.0006569999999999999,
+      "area_cm2": 0.06117,
+      "time_scale_s": 43164.899999999994,
+      "cp_first_last_s": [
+        150.0,
+        4460.0
+      ],
+      "first_last_timestamp": [
+        "2024-06-16 19:11:29",
+        "2024-06-16 20:23:19"
+      ],
+      "initial_field_mean_M": 1.5612432208884401,
+      "observed_c_M": [
+        0.1402273571552777,
+        2.698001387429835
+      ],
+      "observed_c_nd": [
+        0.046742452385092566,
+        0.899333795809945
+      ],
+      "voltage_diverged": true,
+      "impedance_quality": "abnormally small or changing"
+    }
+  ],
+  "source_archives": [
+    "Operando data-20261015T205219Z-1-001.zip",
+    "PEOLiTFSI transport properties-20261015T205220Z-1-001.zip"
+  ],
+  "materials": "275 kDa PEO with LiTFSI; centerline scans, 40% LiIn alloy electrodes, 90 °C operando.",
+  "quality": "Cell B is the published dataset. A and G showed anomalous impedance. Only B CP3 was rated non-divergent in the supplied slides.",
+  "frames": "Original CP scans only. First scan defines time zero and the measured starting field. Missing trailing frames are masked. No temporal interpolation or synthetic current triplets.",
+  "spatial": "Keep published centerline pixel samples with 0.05 ≤ x/L ≤ 0.95. Construct 290 bin means by integrating linear interpolation between samples and constant extension outside retained support. Score measured data at retained pixels after the initialization scan.",
+  "polarity": "Training currents are positive. Use the physical current magnitude and orient the observed salt-rich end at model x=0; the original current sign and coordinate reflection are retained for each trajectory.",
+  "units": "c_nd = c_M/3; tau = elapsed_s × 1e-11/L_cell²; iota = |j_A/m²| × L_cell/(96485.33212 × 1e-11 × 3000).",
+  "reference": "Independent supplied PEO275 reference points, not true properties for individual cells. CSV uncertainties have unspecified confidence level and reference measurement temperature is not separately documented. fits.ipynb identifies t_plus as t₊⁰ and D as cm²/s. Its conversion to M uses 1000 r × cubic-interpolated density/(44.05+287.09r). D and its reported error are converted to m²/s. Identical reference values at r=0.30, 0.40 and 0.50 appear in the source CSVs.",
+  "synchrotron": "All 31,006 velocity/concentration records overlap Cell B OCV step 4 by scan, position and timestamp. The separate CP and OCV electrochemical files contain potential, not a second measured concentration trajectory."
+}

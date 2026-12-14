@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operando electrolyte transport · Experimental 290 × 151 benchmark</title>
+<style>
+:root{color-scheme:light;--ink:#19362f;--muted:#4f655d;--line:#cddbd2;--green:#176451;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f7f9f5;color:var(--ink);font:15px/1.55 "DM Sans",Inter,"Segoe UI",sans-serif}
+header{background:#e4eee3;border-bottom:1px solid var(--line);padding:34px 24px 26px}header>div,main{max-width:1370px;margin:auto}
+h1,h2{font-family:"STIX Two Text",Georgia,serif;letter-spacing:-.03em;font-weight:500}h1{font-size:clamp(30px,4vw,52px);line-height:1.12;margin:0}
+header p{max-width:95ch;margin:10px 0 0}main{padding:20px 24px 48px}h2{font-size:clamp(25px,3vw,37px);line-height:1.2;margin:18px 0 4px}
+h3{font-size:20px;line-height:1.3;margin:23px 0 8px}h4{font-size:15px;margin:12px 0 4px}p{max-width:103ch;margin:8px 0}
+.toolbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 0 16px;border-bottom:1px solid var(--line)}
+label{font-size:14px;font-weight:650}select{font:inherit;font-weight:400;background:white;color:var(--ink);max-width:100%;padding:7px 9px;border:1px solid #9aaea1;border-radius:4px}
+a,summary{color:var(--green)}a{text-underline-offset:.18em}.facts,.legend{display:flex;gap:6px 18px;flex-wrap:wrap}
+.facts{border-block:1px solid var(--line);padding:9px 0;margin:13px 0;font-size:14px}.quality,.note{color:var(--muted)}.note,.legend{font-size:13px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:clamp(12px,1.5vw,24px);margin:16px 0;min-width:0}
+.card h3{margin:0 0 8px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pair>.card{margin:0 0 12px}
+figure{margin:10px 0 0}figcaption{font-weight:600;font-size:14px}img{display:block;width:100%;height:auto}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:11px;height:4px}
+details{border-top:1px solid var(--line);padding:9px 0;margin:8px 0}summary{cursor:pointer;font-weight:650}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:5px;background:white;margin:12px 0 7px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:left;vertical-align:middle;padding:8px 10px;border-bottom:1px solid #e2e9e2}
+thead th{background:#e8efe7;color:#304d40;font-size:12px;line-height:1.35}tbody th{font-weight:600}tbody tr:nth-child(even){background:#f5f8f4}tbody td{white-space:nowrap}
+.caution{border-left:3px solid #9b6d2b;background:#f7f1e4;padding:9px 13px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #bd803c;outline-offset:2px}
+.method-toolbar{margin:12px 0 16px;border:1px solid var(--line);border-radius:7px;background:#eef4ed;padding:14px 18px;gap:12px 24px}
+.method-toolbar label{display:flex;align-items:center;gap:9px}.method-toolbar a{margin-left:auto}select:disabled{opacity:1;background:#edf0ed;color:var(--muted)}
+.step-legend{margin:12px 0 16px}.step-legend i{background:none;width:24px;height:0}.step-legend .reference-dot{width:7px;height:7px;border-radius:100%;background:#23362d}
+.transport-pair,.cell-grid{margin:10px 0 18px}.transport-pair figure,.cell-profiles{background:white;border:1px solid var(--line);border-radius:7px;padding:12px;min-width:0}
+.transport-pair figcaption{padding-left:4px;font-size:16px}.cell-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cell-profiles>h3{margin:0}.cell-profiles[data-cell="A"]{border-top:3px solid #196e70}.cell-profiles[data-cell="B"]{border-top:3px solid #a75721}.cell-profiles[data-cell="G"]{border-top:3px solid #675394}
+.profile-step+.profile-step{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}.detail-cost img{max-width:660px}
+.cell-grid .caution{font-size:13px}.comparison-controls{border-top:1px solid var(--line);margin-top:24px}.comparison-controls>summary{padding:5px 0}
+@media(max-width:820px){.cell-grid{grid-template-columns:1fr}.method-toolbar label{display:block}.method-toolbar a{margin-left:0}}
+@media(max-width:820px){.pair{grid-template-columns:1fr;gap:11px}main,header{padding-inline:14px}.toolbar label{width:100%}.toolbar select{display:block;margin-top:4px}.card{margin:11px 0}.card h3{font-size:18px}td,th{padding:7px}}
+@media print{body{background:white}.case[hidden]{display:block!important}.case{break-before:page}.toolbar{display:none}.card{break-inside:avoid}.scroll{overflow:visible}table{font-size:9px}td,th{white-space:normal;padding:3px}}
+</style></head><body>
+<header><div><h1>Operando electrolyte transport</h1>
+<p>Experimental transfer of corrected-noise FNO and CNN-MLP models, per-run PINN refinement, and numerical inversion on a 290 × 151 input grid. Five constant-current steps were recorded across three PEO–LiTFSI cells at 90 °C.</p>
+</div></header><main>
+<section id="comparison" aria-labelledby="comparison-title"><h2 id="comparison-title">Compare Cells A, B and G</h2>
+<p>Choose an inverse method to see the transport curves, concentration fits and estimation times for all three cells. Each current step was fitted separately.</p>
+<div class="toolbar method-toolbar"><label for="method-select">Inverse method <select id="method-select">__METHOD_OPTIONS__</select></label>
+<label for="start-select">Starting point <select id="start-select"><option value="fno">FNO prediction</option><option value="center">Coefficient center</option></select></label>
+<a href="#protocol">Measurement and scoring protocol</a></div>
+<p class="sr" id="selection-status" aria-live="polite"></p>
+<h3>Recovered transport curves</h3>
+<p>Each curve spans the concentrations measured in its own step. Points and error bars show the independent PEO275 measurements.</p>
+<div class="legend step-legend">__STEP_LEGEND__</div>
+__SELECTED_FITS__
+<p class="note">Concentration RMSE uses the original measured positions and post-initial scans. Estimation time includes inference for learned starts. Cell B step 3 had normal impedance and stable voltage. The other four steps showed voltage divergence, and Cells A and G also had abnormal impedance.</p>
+<h3>Measured and simulated concentration</h3>
+<p>Dots show measurements and lines show the selected method’s forward simulation. Each color marks one acquisition time after the first scan.</p>
+__PROFILE_GRID__</section>
+<details class="comparison-controls"><summary>Compare the seven methods across all current steps</summary>
+<p>Each entry gives concentration RMSE (mol/L) and estimation time. Refinements start from the FNO prediction for that run.</p>
+__CROSS__</details>
+<details class="comparison-controls" id="step-details"><summary>Inspect all methods for an individual current step</summary>
+<div class="toolbar"><label for="run-select">Experimental run <select id="run-select">__OPTIONS__</select></label></div>
+__CASES__</details>
+<section class="card" id="protocol"><h2>Measurement and scoring protocol</h2>
+<h3>From measured pixels to 290 × 151</h3>
+<p>The supplied operando files contain centerline X-ray concentration profiles, acquisition times and applied current for each polarization step. The retained interior spans 0.05 ≤ x/L ≤ 0.95. The 290 model bins use averages of linear interpolation through the measured pixels, with constant extension at the edges. Each scan keeps its actual time. A mask fills the unused slots up to 151. Each record supplies one current.</p>
+<p>The first scan provides the starting concentration field and defines elapsed time zero. Concentration is scaled by 3 mol/L. Dimensionless time uses the measured cell thickness and a reference diffusivity of 10⁻¹¹ m²/s. Current is scaled using that thickness, Faraday’s constant and the same concentration and diffusivity scales. The synthetic training used positive current magnitudes; the experimental coordinate is oriented so the observed salt-rich end lies at model x = 0. The run details retain the detector reflection and signed current.</p>
+<p>The synthetic simulations began from uniform 3 mol/L fields on a regular time grid. The experimental initial profiles are nonuniform and the acquisition intervals vary. In particular, Cells A and G started at lower average concentrations. The experimental input contains no added synthetic noise.</p>
+<h3>What each method estimates</h3>
+<p>The frozen, single-current FNO and convolutional MLP use the corrected Gaussian 290 × 151 training checkpoints and their saved feature normalization. Three trained checkpoints per architecture were evaluated. The PINN starts from the first FNO prediction, fits concentration and reconstructed velocity with two 4,546-parameter field networks, and updates the eight transport coefficients for 500 joint Adam steps. Its initial concentration field is a fixed shape-preserving interpolation of the first experimental scan. The observation loss has weight 1, with salt conservation, volume balance and wall-flux penalties of 100 each and the curve anchor off.</p>
+<p>Nelder–Mead and CMA-ES use up to 500 objective calls; Bayesian optimization uses up to 35. Each has a 300-second cap. Differentiable JAX L-BFGS-B uses the discrete adjoint, 580 simulation cells and 16 Crank–Nicolson substeps per observed interval with startup damping. Its maximum budget is 500 iterations, 2,000 value/gradient calls or 600 seconds. All four numerical methods run from both the FNO prediction and the normalized coefficient center (0.5 for each coefficient).</p>
+<h3>Concentration fit and independent transport measurements</h3>
+<p>To compare methods, each set of eight estimated coefficients is replayed through the same 580-cell finite-volume solver with a linearly implicit midpoint corrector, the measured initial profile and the applied current. The simulated cell averages are paired into 290 bins and evaluated at the original retained pixel positions and times. Concentration RMSE weights every positive-time pixel/scan measurement equally. This is in-sample agreement for the refinement methods. The frozen networks were trained entirely on synthetic data. The JAX optimizer uses its own forward discretization during fitting; the reported comparison uses the common replay.</p>
+<p>The independently supplied PEO275 diffusivity and solvent-frame transference measurements are plotted only at salt concentrations inside each experimental run’s observed range. Salt-to-EO ratio is converted to mol/L using the supplied density data and the source notebook’s mass conversion. Diffusivity is converted from cm²/s to m²/s. The reference L₂ discrepancy is 100 × ‖estimate − reference‖₂ / ‖reference‖₂ over these measured points. Transference RMSE gives the absolute difference on the transference-number scale.</p>
+<p>The reference measurements are independent of these cell-level fits. Their temperature and uncertainty convention are not specified in the supplied reference archive. Some measured t₊ points are below the model family’s lower bound of −0.25. Sparse, uncertain reference values limit claims about the accuracy of the recovered transport properties even when the concentration field fits closely.</p>
+<details><summary>Source archives and timing scope</summary><ul>__ARCHIVES__</ul>
+<p>The separate synchrotron concentration/velocity series matches the open-circuit relaxation following Cell B step 3. It is excluded from the constant-current fits. The experiment notes report anomalous impedance for Cells A and G and voltage divergence for all steps except Cell B step 3.</p>
+<p>Inference and PINN computation use an RTX 4090. Numerical optimization and common forward validation use the CPU. Estimation times are wall-clock observations for this machine. Shared training times come from the archived noisy-model training runs. Dataset loading, preparation of the experimental grid, solver compilation, validation, and HTML rendering are outside the main estimation timer; setup and validation have their own columns. Single-network forward timings follow a warm-up, with synchronized repeated inference on one run.</p></details>
+</section></main>
+<script>
+const methodSelect=document.getElementById("method-select");
+const startSelect=document.getElementById("start-select");
+const starts={direct:"Direct prediction",fno:"FNO prediction",center:"Coefficient center"};
+const comparisons=Array.from(document.querySelectorAll("[data-fit]"));
+const profiles=Array.from(document.querySelectorAll("[data-profile]"));
+let numericalStart=startSelect.value;
+function showFit(){
+  const key=methodSelect.value+"-"+startSelect.value;
+  for(const block of comparisons)block.hidden=block.dataset.fit!==key;
+  for(const profile of profiles)profile.hidden=profile.dataset.profile!==key;
+  document.getElementById("selection-status").textContent=methodSelect.selectedOptions[0].text+" · "+starts[startSelect.value]+" · five current steps in three cells";
+}
+function changeMethod(){
+  const available=methodSelect.selectedOptions[0].dataset.starts.split(" ");
+  startSelect.replaceChildren(...available.map(value=>new Option(starts[value],value)));
+  startSelect.disabled=available.length===1;
+  startSelect.value=available.includes(numericalStart)?numericalStart:available[0];
+  showFit();
+}
+methodSelect.addEventListener("change",changeMethod);
+startSelect.addEventListener("change",()=>{numericalStart=startSelect.value;showFit()});
+changeMethod();
+const runSelect=document.getElementById("run-select"),cases=Array.from(document.querySelectorAll(".case"));
+function showRun(id){const current=cases.find(s=>s.id===id);if(!current)return;for(const s of cases)s.hidden=s!==current;runSelect.value=id}
+function showLinkedRun(){const id=location.hash.slice(1);if(cases.some(s=>s.id===id)){document.getElementById("step-details").open=true;showRun(id);document.getElementById(id).scrollIntoView()}}
+showRun(runSelect.value);
+showLinkedRun();
+runSelect.addEventListener("change",()=>{showRun(runSelect.value);history.replaceState(null,"","#"+runSelect.value)});
+window.addEventListener("hashchange",showLinkedRun);
+</script></body></html>

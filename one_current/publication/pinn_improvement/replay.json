@@ -1,0 +1,224 @@
+{
+  "ids": [
+    16,
+    23,
+    24,
+    31,
+    40,
+    77,
+    78,
+    86
+  ],
+  "current_indices": [
+    [
+      4,
+      3,
+      6
+    ],
+    [
+      0,
+      1,
+      3
+    ],
+    [
+      2,
+      4,
+      7
+    ],
+    [
+      5,
+      6,
+      7
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      5,
+      1,
+      2
+    ],
+    [
+      2,
+      0,
+      6
+    ],
+    [
+      3,
+      2,
+      4
+    ]
+  ],
+  "validation_materials": 8,
+  "fit": "Corrected native 290 x 151 noisy data, first selected current only. Saved parameters only.",
+  "evaluation": "Predict the other two selected currents independently at every original valid time including zero. No parameters are fitted. Truth uses the generating material coefficients.",
+  "target": "Clean source, spatial mean of four 1160-grid cells per 290-bin observation. No averaging of noisy observations.",
+  "solver": "Production CPU fine_fv.objective, float64, 580 uniform cells averaged in pairs, initial c=1, conservative linearly implicit midpoint corrector. Dimensionless dt=min(remaining interval,0.008,0.00025+0.18*t).",
+  "bounds": "Min and max over all cells, including midpoint and end-step states. The solver clips c to [0,2] for property evaluation only. Excursions flagged and retained. Independent bounds replay checked against production MSE.",
+  "metric": "3000 times root mean square dimensionless concentration residual over both unused currents, all 290 bins and all valid frames pooled per material, then median across eight materials. Wins count strict reductions in pooled RMSE.",
+  "trajectories_per_arm": 16,
+  "missing_trajectories": 0,
+  "summary": {
+    "fno": {
+      "median_mM": 39.76709526007399,
+      "mean_mM": 46.035392265500946,
+      "max_mM": 93.97081563074295,
+      "outside_range_currents": 3,
+      "wins_vs_baseline": 5,
+      "median_paired_delta_vs_baseline_mM": -0.2233049049891207,
+      "wins_vs_fno": 0,
+      "median_paired_delta_vs_fno_mM": 0.0
+    },
+    "baseline": {
+      "median_mM": 39.99714228989676,
+      "mean_mM": 47.10752377771216,
+      "max_mM": 94.31965203842933,
+      "outside_range_currents": 3,
+      "wins_vs_baseline": 0,
+      "median_paired_delta_vs_baseline_mM": 0.0,
+      "wins_vs_fno": 3,
+      "median_paired_delta_vs_fno_mM": 0.2233049049891207
+    },
+    "balance_only": {
+      "median_mM": 3.127041233300322,
+      "mean_mM": 15.506723141346171,
+      "max_mM": 63.880647303894946,
+      "outside_range_currents": 1,
+      "wins_vs_baseline": 8,
+      "median_paired_delta_vs_baseline_mM": -24.11285292051318,
+      "wins_vs_fno": 8,
+      "median_paired_delta_vs_fno_mM": -21.099731673877248
+    },
+    "balance_joint": {
+      "median_mM": 6.188977542931884,
+      "mean_mM": 16.541120198219602,
+      "max_mM": 64.4458517761024,
+      "outside_range_currents": 1,
+      "wins_vs_baseline": 8,
+      "median_paired_delta_vs_baseline_mM": -21.619737734621825,
+      "wins_vs_fno": 8,
+      "median_paired_delta_vs_fno_mM": -20.593225886550208
+    },
+    "fno_diffusion": {
+      "median_mM": 35.42987339059641,
+      "mean_mM": 44.287075360515075,
+      "max_mM": 88.21091149895301,
+      "outside_range_currents": 3,
+      "wins_vs_baseline": 5,
+      "median_paired_delta_vs_baseline_mM": -3.8361128185184086,
+      "wins_vs_fno": 6,
+      "median_paired_delta_vs_fno_mM": -0.7682484890505803
+    },
+    "balance_diffusion": {
+      "median_mM": 5.005475609835763,
+      "mean_mM": 13.95625139867811,
+      "max_mM": 53.5239893028469,
+      "outside_range_currents": 1,
+      "wins_vs_baseline": 8,
+      "median_paired_delta_vs_baseline_mM": -28.88299745498221,
+      "wins_vs_fno": 8,
+      "median_paired_delta_vs_fno_mM": -26.718828203354157
+    },
+    "balance_scaled": {
+      "median_mM": 6.15277547413535,
+      "mean_mM": 15.790079238845465,
+      "max_mM": 59.513091267200174,
+      "outside_range_currents": 1,
+      "wins_vs_baseline": 8,
+      "median_paired_delta_vs_baseline_mM": -23.950376555484997,
+      "wins_vs_fno": 8,
+      "median_paired_delta_vs_fno_mM": -23.05016599967917
+    },
+    "truth": {
+      "median_mM": 0.13911847488959156,
+      "mean_mM": 0.19593556808605345,
+      "max_mM": 0.4758003819091669,
+      "outside_range_currents": 0,
+      "wins_vs_baseline": 8,
+      "median_paired_delta_vs_baseline_mM": -39.858023815007165,
+      "wins_vs_fno": 8,
+      "median_paired_delta_vs_fno_mM": -39.62797678518439
+    }
+  },
+  "arms": {
+    "fno": {
+      "file": "baseline\\measurements.csv",
+      "stage": "initial",
+      "sha256": "0b54bd62a28ba3254ccf132517daac4dd5729e4607925db41ae15122ebe9bb6b"
+    },
+    "baseline": {
+      "file": "baseline\\measurements.csv",
+      "stage": "final",
+      "sha256": "0b54bd62a28ba3254ccf132517daac4dd5729e4607925db41ae15122ebe9bb6b"
+    },
+    "balance_only": {
+      "file": "balance_joint\\measurements.csv",
+      "stage": "initial",
+      "sha256": "a36552dd68191bc76cc213ef946a6e278ded746973d22bf3432558021783804b"
+    },
+    "balance_joint": {
+      "file": "balance_joint\\measurements.csv",
+      "stage": "final",
+      "sha256": "a36552dd68191bc76cc213ef946a6e278ded746973d22bf3432558021783804b"
+    },
+    "fno_diffusion": {
+      "file": "fno_diffusion\\measurements.csv",
+      "stage": "final",
+      "sha256": "ef30bc64ab1fdef8b72476224f45a6fc6d88c7d67fffa4b1d7cad24894a3ffa6"
+    },
+    "balance_diffusion": {
+      "file": "balance_diffusion\\measurements.csv",
+      "stage": "final",
+      "sha256": "4f9193ed880b1e6886cb9705bdac35413e4b86ffec98eb887101c8ce5fbb1e1f"
+    },
+    "balance_scaled": {
+      "file": "balance_scaled\\measurements.csv",
+      "stage": "final",
+      "sha256": "6603d5fd7ecc9ed90c6e0233d6924599099e2b0dcd5442006f7ff8dd1c673541"
+    }
+  },
+  "numpy": "2.3.3",
+  "numba": "0.62.1",
+  "index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "sources_sha256": {
+    "16": {
+      "clean": "427e44d4f87dc627cb279e5340e0c33c87b82ff2676990dfb64c31017539509a",
+      "Corrected_noisy_data/290_151_noised": "68ce8b8daa648094baf8580d68ebb0b4d1881688943eaa02a0e91f168c7547db"
+    },
+    "23": {
+      "clean": "19294b01d353fbdb67a92576e74b3b023bce18af8cc4e5cf8797d9bd056200f0",
+      "Corrected_noisy_data/290_151_noised": "d34176384f4b4a37fdb750bbea40e9ba7082577e9c040be015268a75e3c211d8"
+    },
+    "24": {
+      "clean": "0e2e829f032685694fca71d16d0560e849f58a94717105bdc31c532d09378077",
+      "Corrected_noisy_data/290_151_noised": "4a617541c2714893d05f5eb88b5ed2b2ae2c0fce8d5362e904d7e4983f8a5923"
+    },
+    "31": {
+      "clean": "00bc7fef367652f07cdbef443069d062883d8e61aa25388846f9a5ee8057810e",
+      "Corrected_noisy_data/290_151_noised": "72df132892a035b8f0c1fe9d37d789005fada6b56bb8d7d4580631355861a6cb"
+    },
+    "40": {
+      "clean": "4a722299e280bc695878eecb8f0af3851865667ac730cff2661fe60eaa02868c",
+      "Corrected_noisy_data/290_151_noised": "486fe02fe153ff96f09edc16e0ab3e139c9a5f694c890c65fc90143ca11b3e48"
+    },
+    "77": {
+      "clean": "b54c1120d2b04e411c5cf369921e8a5a6258990cfc5e1f7464a611b45967d628",
+      "Corrected_noisy_data/290_151_noised": "a918d9a5798b75814e9bdd33d17b587858907a82054b067ce211232eba4c4160"
+    },
+    "78": {
+      "clean": "ba6ef5bf359433ced833e83bb139cf944366025c755d87b3228e87693aa44e9a",
+      "Corrected_noisy_data/290_151_noised": "d808125063501783f6b7138e6feaf9c2821377f664064ce129732bd43d9e9b7b"
+    },
+    "86": {
+      "clean": "b4a0c4a8e8516603feccefd6ee94a225941b410f80b0791f055cca4db47ce140",
+      "Corrected_noisy_data/290_151_noised": "b9b7d7a9e5f8715d0e80c39deaa38c09b558515a01c83aef43facef482e68a9d"
+    }
+  },
+  "sha256": {
+    "replay.py": "f5ac80ac96ca2d9063a190d8e583e7607e18406de1b28a78e84be9753d20447b",
+    "fine_fv.py": "326fdce8941aa21d9e1076b48901b271cee83f1c874b3555bc983d3325105997",
+    "physics_fv.py": "2f6987b71510b54a04953c909ded0ae393cce6047cb906de5e9d3c49e4ceb11a"
+  }
+}

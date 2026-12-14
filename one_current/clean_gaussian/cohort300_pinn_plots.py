@@ -9,9 +9,11 @@ from statistics import median
 import numpy as np
 
 if __package__:
+    from .cohort300_metrics import relative_t_error
     from .cohort300_refinement import DOMAINS, HERE, STARTS, archived_pinns, valid_revision
     from .report import errors
 else:
+    from cohort300_metrics import relative_t_error
     from cohort300_refinement import DOMAINS, HERE, STARTS, archived_pinns, valid_revision
     from report import errors
 
@@ -38,14 +40,14 @@ BINNED_METHODS = {
 ARCHIVED_START = "FNO + TTT (20 × 13 initializer)"
 
 
-def record(facets, filters, method, count, d, t, d0, t0):
-    if not all(isfinite(value) and value >= 0 for value in (d, t, d0, t0)):
+def record(facets, filters, method, count, d, t, rel, d0, t0, rel0):
+    if not all(isfinite(value) and value >= 0 for value in (d, t, rel, d0, t0, rel0)):
         raise ValueError(f"Invalid property score for {filters} and {method}")
     pair = facets[filters].setdefault(method, {})
     if count not in (1, 3) or count in pair:
         raise ValueError(f"Duplicate or unexpected current count for {filters} and {method}")
-    pair[count] = {"d": (float(d), None), "t": (float(t), None),
-                   "initial": {"d": float(d0), "t": float(t0)}}
+    pair[count] = {"d": (float(d), None), "t": (float(t), None), "t_relative": (float(rel), None),
+                   "initial": {"d": float(d0), "t": float(t0), "t_relative": float(rel0)}}
 
 
 def plot_cards(facets, methods, filter_names, heading, note, n):
@@ -69,16 +71,21 @@ def plot_cards(facets, methods, filter_names, heading, note, n):
     return cards
 
 
+def score_medians(theta, truth, lo, hi):
+    d, t = errors(theta, truth, lo, hi)
+    rel = relative_t_error(t, truth, lo, hi)
+    return median(d), median(t), median(rel)
+
+
 def fine_scores(path, expected, count, truth):
     with np.load(path, allow_pickle=False) as fit:
         np.testing.assert_array_equal(fit["ids"], list(expected))
         np.testing.assert_array_equal(fit["current_indices"], [v[:count] for v in expected.values()])
-        start_scores = errors(fit["theta0"], truth, fit["lo"], fit["hi"])
-        final_scores = errors(fit["theta"], truth, fit["lo"], fit["hi"])
-        return tuple(map(median, (*final_scores, *start_scores)))
+        lo, hi = fit["lo"], fit["hi"]
+        return (*score_medians(fit["theta"], truth, lo, hi), *score_medians(fit["theta0"], truth, lo, hi))
 
 
-def fine_cards(db, expected, archived):
+def fine_cards(db, expected, archived, relative_by_archive):
     facets = defaultdict(dict)
     truth = [r["truth"] for r in db["materials"][:300]]
     for r in db["transport290"]["rows"]:
@@ -87,26 +94,28 @@ def fine_cards(db, expected, archived):
         count = r["currents"]
         if r["observation_grid"] != "290x151" or r["pinn_updates"] != 500 or r["n_test"] != len(expected):
             raise ValueError("Unexpected 290-grid PINN cohort or budget")
-        d, t, d0, t0 = fine_scores((HERE / r["result"]).with_suffix(".npz"), expected, count, truth)
+        d, t, rel, d0, t0, rel0 = fine_scores((HERE / r["result"]).with_suffix(".npz"), expected, count, truth)
         scored = r["subsets"]["300"]
         np.testing.assert_allclose([d, t, d0, t0], [scored[k] for k in ("D", "t", "baseline_D", "baseline_t")],
                                    rtol=1e-10, atol=1e-12)
         filters = (DOMAINS[r["domain"]], STARTS[r["start"]], "Own start" if r["anchor"] else "Off")
-        record(facets, filters, r["method"], count, d, t, d0, t0)
+        record(facets, filters, r["method"], count, d, t, rel, d0, t0, rel0)
+        relative_by_archive[r["result"]] = (rel, rel0)
 
     for method, count, d, t, _ in archived:
         folder = "fine_cv_correction_w001_results" if method == "correction_w001" else "fine_cv_double_500_300_results"
-        path = HERE / folder / f"clean__{count}__{method}_fno_ttt.npz"
-        de, te, d0, t0 = fine_scores(path, expected, count, truth)
+        stem = f"{folder}/clean__{count}__{method}_fno_ttt"
+        de, te, rel, d0, t0, rel0 = fine_scores((HERE / stem).with_suffix(".npz"), expected, count, truth)
         np.testing.assert_allclose([de, te], [d, t], rtol=1e-10, atol=1e-12)
-        record(facets, ("Clean", ARCHIVED_START, "Off"), method, count, d, t, d0, t0)
+        record(facets, ("Clean", ARCHIVED_START, "Off"), method, count, d, t, rel, d0, t0, rel0)
+        relative_by_archive[stem] = (rel, rel0)
     return plot_cards(facets, FINE_METHODS, ("Observations", "Start", "Curve anchor"),
                       "PINN fits on 290 × 151 observations",
                       "Each point is a median over 300 matched materials after 500 PINN updates. "
                       "The archived 20 × 13 FNO + TTT start uses those smaller inputs for initialization only.", 300)
 
 
-def binned_cards(db, expected):
+def binned_cards(db, expected, relative_by_archive):
     facets = defaultdict(dict)
     shared = db["equal_budget"]["shared_ids"]
     if shared != list(expected)[:6]:
@@ -127,7 +136,8 @@ def binned_cards(db, expected):
         method = slug.removeprefix("pinn_").removesuffix("_" + start)
         if method not in BINNED_METHODS or arm not in ("control", "slopes"):
             raise ValueError(f"Unrecognized 20-grid condition {slug} / {arm}")
-        path = HERE / (r["result_path"] or f"equal_budget_results/{r['domain']}__{count}__{slug}__{arm}")
+        stem = r["result_path"] or f"equal_budget_results/{r['domain']}__{count}__{slug}__{arm}"
+        path = HERE / stem
         metadata = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         if r["domain"] == "gaussian_noisy" and (metadata["source_grid"] != [20, 13]
                 or r["input_sha256"] != prep["input_sha256"] or metadata["input_sha256"] != prep["input_sha256"]):
@@ -152,12 +162,13 @@ def binned_cards(db, expected):
                 np.testing.assert_array_equal(warm["lo"][selected], lo)
                 np.testing.assert_array_equal(warm["hi"][selected], hi)
                 theta0 = np.clip(warm["theta"][selected], 1e-5, 1 - 1e-5)
-            d0, t0 = map(median, errors(theta0, truth, lo, hi))
-            d, t = map(median, errors(fit["theta"][selected], truth, lo, hi))
+            d0, t0, rel0 = score_medians(theta0, truth, lo, hi)
+            d, t, rel = score_medians(fit["theta"][selected], truth, lo, hi)
         np.testing.assert_allclose([d, t], [float(r["matched6_D_median_pct"]), float(r["matched6_t_median_rmse"])],
                                    rtol=1e-10, atol=1e-12)
         filters = (DOMAINS[r["domain"]], STARTS[start], "Off" if arm == "control" else "Observed field slopes")
-        record(facets, filters, method, count, d, t, d0, t0)
+        record(facets, filters, method, count, d, t, rel, d0, t0, rel0)
+        relative_by_archive[stem] = (rel, rel0)
     return plot_cards(facets, BINNED_METHODS, ("Observations", "Start", "Derivative loss"),
                       "PINN pilot on 20 × 13 observations",
                       "Each point is the median on the same six eligible pilot materials. Two of the eight materials "
@@ -207,6 +218,8 @@ def compare_domains(cards):
 def pinn_cards(db, expected, archived=None):
     if archived is None:
         archived = archived_pinns(expected)
-    fine = fine_cards(db, expected, archived)
-    pilot = binned_cards(db, expected)
-    return {"pinn290": compare_domains(fine), "pinn20": compare_domains(pilot), "pinn20_table": pilot}
+    relative_by_archive = {}
+    fine = fine_cards(db, expected, archived, relative_by_archive)
+    pilot = binned_cards(db, expected, relative_by_archive)
+    return {"pinn290": compare_domains(fine), "pinn20": compare_domains(pilot), "pinn20_table": pilot,
+            "relative_by_archive": relative_by_archive}

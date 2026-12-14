@@ -1,0 +1,10 @@
+{
+  "split": "validation",
+  "settings": {
+    "ridge": 0,
+    "iters": 16
+  },
+  "workers": 6,
+  "field": "571be4f452b7968eadf04ea8b1990cbabf70cbb62806fdf7bda395e0f7a578cf",
+  "experiment": "73678598b05bf715d87b489f8498a70b65e70307ae5f796909c822c3ef89f687"
+}

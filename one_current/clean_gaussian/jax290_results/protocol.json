@@ -1,0 +1,74 @@
+{
+  "main_commit": "f913695",
+  "implementation_sha256": {
+    "__init__.py": "660ca8a17ca6a7a939e742035a16f2cbfe821434d4b5bdf78422328b9f741a2c",
+    "integrate.py": "d970544485875d5080696e965024c0c81b65188b9431bb6bf4e5618d90f2b7ec",
+    "properties.py": "5564744bbf01f62a9a94e68c4eafcc1dd81ad3ec95381976028652a98bde531f",
+    "fv.py": "31247329e7f9eb0fde402e08da3edd7b23e55f7a976a1a1de2ddcbe6262aff40",
+    "structured.py": "7272151edf1b05957b2820694b655cf87186e89ed1f0fb37de84342eafa575dd"
+  },
+  "material_index_sha256": "54ce4ad860653250202b78c2e1b31a0eb150b39b3c01e36f1673d4c9e6ca3bcb",
+  "observation_grid": [
+    290,
+    151
+  ],
+  "solver_cells": 580,
+  "n_materials": 300,
+  "currents": [
+    1,
+    3
+  ],
+  "starts": [
+    "center",
+    "fno"
+  ],
+  "domains": {
+    "clean": "clean",
+    "gaussian_noisy": "Corrected_noisy_data/290_151_noised"
+  },
+  "finite_volume": "Main Crank-Nicolson, implicit Newton solve and implicit-function JAX adjoint. Average adjacent simulated cells.",
+  "steps_per_positive_time_interval": 16,
+  "rannacher_half_steps": 4,
+  "newton_atol": 1e-11,
+  "newton_rtol": 1e-11,
+  "max_newton": 30,
+  "optimizer": "scipy L-BFGS-B",
+  "maxiter": 500,
+  "maxfun": 2000,
+  "max_wall_s": 600.0,
+  "maxcor": 20,
+  "ftol": 1e-12,
+  "gtol": 1e-09,
+  "parameter_box": [
+    0.0,
+    1.0
+  ],
+  "objective": "Concentration MSE across all valid input cells and frames (including t=0); divided by (1e-4 mean observed c)^2 for optimization.",
+  "timing": "Worker wall seconds inside a fit; JIT, data preparation, prior training/inference and scoring are excluded. One evaluation includes both forward and adjoint passes across the selected currents.",
+  "initialization": {
+    "clean__1": {
+      "predictions_path": "grid290_results/seed0/clean__1__fno.npz",
+      "predictions_sha256": "edc2e5d721f03c047d20d2955cbd38ac2344f983740390e9b79d008edb1cb5a7",
+      "mean_FNO_inference_s": 0.000409090334183242
+    },
+    "clean__3": {
+      "predictions_path": "grid290_results/seed0/clean__3__fno.npz",
+      "predictions_sha256": "a4b01a98b7ad4922e90a9b3fe17536e1f5e613c3c7f58e1495e4cf50e6a253dd",
+      "mean_FNO_inference_s": 0.0004768141902382258
+    },
+    "gaussian_noisy__1": {
+      "predictions_path": "corrected_noisy_results/grid290/seed0/gaussian_noisy__1__fno.npz",
+      "predictions_sha256": "b4caec424722422ea694e7327e66b66ee4a8196d8fdd743eefe569355926c4f8",
+      "mean_FNO_inference_s": 0.0004357609768568091
+    },
+    "gaussian_noisy__3": {
+      "predictions_path": "corrected_noisy_results/grid290/seed0/gaussian_noisy__3__fno.npz",
+      "predictions_sha256": "f79a423f00d34f3cd9ade70d84df52623a55ed12ebcd8dc5e4bc6cd1c712f83b",
+      "mean_FNO_inference_s": 0.00044254375323006805
+    }
+  },
+  "jax": "0.12.1",
+  "scipy": "1.18.1",
+  "device": "cpu:0",
+  "x64": true
+}

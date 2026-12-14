@@ -1,0 +1,43 @@
+{
+  "theta": [
+    1.0,
+    1.0,
+    0.4702885184287765,
+    0.0,
+    1.0,
+    0.4037550210828896,
+    0.0,
+    0.0
+  ],
+  "initial_rmse_m": 0.08870144763712719,
+  "optimizer_rmse_m": 0.022536498325337165,
+  "time_s": 3.5195049999747425,
+  "calls": 27,
+  "iterations": 24,
+  "invalid_evals": 0,
+  "stop_reason": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "compile_s": 0.0002617000136524439,
+  "max_wall_s": 600,
+  "max_iterations": 500,
+  "max_calls": 2000,
+  "discretization": "Crank\u2013Nicolson, 16 substeps per observed interval, four Rannacher half-steps",
+  "case_id": "cell_b_cp6",
+  "start": "center",
+  "method": "jax",
+  "theta0": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "input_sha256": "ae58e55dd58ce77964368ff6f11a727378433cc869de9ed7d7ed785a00248ee6",
+  "code_sha256": "5704adee9478ae91535529acca250641c16b9e0512c1a09614579c3011ef8f93",
+  "seed": null,
+  "n_measured": 3080,
+  "positive_scans": 8,
+  "fit_rmse_m": 0.022536498325337165
+}

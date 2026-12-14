@@ -15,12 +15,14 @@ from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullLocato
 
 if __package__:
     from . import cohort300_cost, cohort300_models, cohort300_pinn_cost, cohort300_pinn_plots, cohort300_refinement
+    from .cohort300_pinn_training import pilot_training
 else:
     import cohort300_cost
     import cohort300_models
     import cohort300_pinn_cost
     import cohort300_refinement
     import cohort300_pinn_plots
+    from cohort300_pinn_training import pilot_training
 
 
 HERE = Path(__file__).resolve().parent
@@ -56,9 +58,11 @@ def result_panel(section):
     for label, url in section.get("links", []):
         notes += f'<p class="note"><a href="{escape(url, quote=True)}">{escape(label)}</a></p>'
     figures = section.get("figure_html", "")
+    guide = ('<p><a href="#pinn-training">PINN training methods and stage budgets</a></p>'
+             if section["id"] in {"pinn290", "pinn20"} else "")
     return (f'<section class="view" id="{escape(section["id"])}" aria-labelledby="{escape(section["id"])}-title">'
             f'<h2 id="{escape(section["id"])}-title">{escape(title)}</h2>'
-            f'<p class="intro">{escape(section["intro"])}</p>{figures}{filters}{table(columns, rows, title)}{notes}</section>')
+            f'<p class="intro">{escape(section["intro"])}</p>{guide}{figures}{filters}{table(columns, rows, title)}{notes}</section>')
 
 
 def domain_values(entry):
@@ -185,9 +189,10 @@ def selected_error_table(series):
                 start = score["initial"]
                 d0, t0 = cohort300_refinement.curve_scores(start["d"], start["t"])
                 d1, t1 = cohort300_refinement.curve_scores(score["d"][0], score["t"][0])
-                rows.append([entry["group"], variant, domain, count, d0, d1, t0, t1])
+                rows.append([entry["group"], variant, domain, count, d0, d1, t0, f"{start['t_relative']:.4g}",
+                             t1, f"{score['t_relative'][0]:.4g}"])
     headings = ["Workflow", "Variant", "Observations", "Currents", "D start (%)", "D refined (%)",
-                "t₊ start RMSE", "t₊ refined RMSE"]
+                "t₊ start RMSE", "t₊ start relative L₂ (%)", "t₊ refined RMSE", "t₊ refined relative L₂ (%)"]
     return ('<details class="figure-values"><summary>Starting and refined errors for this figure</summary>'
             + table(headings, rows, "Selected PINN starting and refined errors") + '</details>')
 
@@ -249,13 +254,17 @@ def pilot_section(cards):
     for card in cards:
         for entry in card["series"]:
             name = entry["label"].removeprefix(entry["group"] + " · ")
-            scores = [item for count in (1, 3) for item in cohort300_refinement.curve_scores(
-                entry["values"][count]["d"][0], entry["values"][count]["t"][0])]
+            scores = []
+            for count in (1, 3):
+                value = entry["values"][count]
+                scores.extend(cohort300_refinement.curve_scores(value["d"][0], value["t"][0]))
+                scores.append(f"{value['t_relative'][0]:.4g}")
             rows.append([*card["filters"].values(), entry["group"], name, *scores])
     return dict(id="pinn20", title="PINN · 20 × 13 pilot",
                 intro="These PINNs fit 20 × 13 observations. Accuracy is the median over the same six eligible pilot materials in every clean and corrected Gaussian comparison. Each fit has 1,000 total optimizer updates.",
                 columns=[*cards[0]["filters"], "Workflow", "Variant",
-                         "1 current · D (%)", "1 current · t₊ RMSE", "3 currents · D (%)", "3 currents · t₊ RMSE"],
+                         "1 current · D (%)", "1 current · t₊ RMSE", "1 current · t₊ relative L₂ (%)",
+                         "3 currents · D (%)", "3 currents · t₊ RMSE", "3 currents · t₊ relative L₂ (%)"],
                 rows=rows, cards=cards, notes=["The 300-material study used 290 × 151 observations. The two cohorts support comparisons within each figure."],
                 links=[("Open the full benchmark for the original pilot cohorts and schedules", "Clean_Gaussian_Benchmark.html#accuracy")])
 
@@ -289,10 +298,11 @@ def overview(model_sections, refinement_sections):
       <h2 id="overview-title">Results at a glance</h2>
       <p class="intro">The main comparisons use the same 300 held-out materials. The 20 × 13 PINN pilot has its own six-material figure.
       Noise means the corrected Gaussian observations. Lower values indicate better recovery of
-      diffusivity <i>D</i>(<i>c</i>) and transference number <i>t</i><sub>+</sub>(<i>c</i>).</p>
+      diffusivity <i>D</i>(<i>c</i>) and transference number <i>t</i><sub>+</sub>(<i>c</i>).
+      Transference-number plots show RMSE. The accompanying tables also report relative L₂ error as a percentage.</p>
       {domain_card}{derivative_card}{adaptation_card}
       <h2 class="refinement-heading">Refinement comparisons</h2>
-      <p>Select a PINN start and curve anchor to compare clean and corrected Gaussian results on the same axes. Hollow markers show clean inputs and filled markers show corrected noise. In both PINN and numerical comparisons, the vertical mark shows the error before refinement on the same materials and observed concentration ranges.</p>
+      <p>Select a PINN start and curve anchor to compare clean and corrected Gaussian results on the same axes. Hollow markers show clean inputs and filled markers show corrected noise. In both PINN and numerical comparisons, the vertical mark shows the error before refinement on the same materials and observed concentration ranges. <a href="#pinn-training">Compare PINN training methods</a>.</p>
       {"".join(panels)}
       <h3>Reading the comparisons</h3><div class="reading"><section><h4>What the spread measures</h4>
       <p>For each independently trained model, first take the median error over the 300 test materials.
@@ -325,18 +335,16 @@ def methods(db):
       grid. Velocity targets, where used, are reconstructed from that current’s concentration series and
       recorded times. Costs are labeled as training time, inference time or per-material refinement time
       in the corresponding tables.</p>
-      <h3>PINN training workflows</h3>
-      <p><b>Standard PINN.</b> Initialize the eight transport coefficients, then optimize them jointly
-      with the concentration and velocity networks for 500 Adam updates using observation and physics losses.</p>
-      <ol class="workflow" aria-label="Data-first plus correction at 500 updates">
-      <li><b>236 updates · Field prefit</b>Fit the concentration and reconstructed velocity with the starting properties fixed.</li>
-      <li><b>139 updates · Joint fit</b>Update the base fields and material properties using observations and physics.</li>
-      <li><b>125 updates · Correction</b>Freeze the base fields. Train the additive field corrections and properties with the listed observation weight.</li></ol>
-      <p>A center start initializes all eight coefficients at 0.5. An FNO start predicts them from the data.
-      FNO + TTT first adapts the inverse network to the material. When used, a curve anchor penalizes
-      changes from that run’s initial property curves. The derivative-input FNO receives four additional features
-      per current (cₜ, cₓ, cₓₓ and vₓ). The wider 290-grid PINN uses two 3 → 44 → 47 → 46 → 1 field networks
-      with 4,546 parameters each.</p><h3>Network architecture</h3>''' + "".join(details) + "</section>"
+      <h3>Transference-number error</h3>
+      <p>For each material, evaluate the estimated and true <i>t</i><sub>+</sub> curves at 301 equally spaced concentrations
+      spanning the selected observations, clipped to [0, 2]. RMSE is the root mean square of the curve differences.
+      Relative L₂ error is 100 × RMSE / RMS(true <i>t</i><sub>+</sub>) on those same points. The comparison uses the
+      median of the individual percentages. For three independent trainings it reports the mean and sample standard
+      deviation of the three cohort medians. A small true curve norm makes the relative error more sensitive to a given absolute error.</p>
+      <h3>PINN training methods</h3>
+      <p>The 300-material PINNs use 500 Adam updates per material. The 20 × 13 pilot uses 1,000 total updates,
+      including test-time training when applicable. <a href="#pinn-training">View the workflows, loss weights and stage budgets</a>.</p>
+      <h3>Network architecture</h3>''' + "".join(details) + "</section>"
 
 
 def build(source, output):
@@ -348,8 +356,8 @@ def build(source, output):
     model_sections = cohort300_models.sections(db)
     expected = {m["id"]: m["chosen"] for m in db["materials"][:300]}
     archived = list(cohort300_refinement.archived_pinns(expected))
-    refinement_sections = cohort300_refinement.sections(db, archived)
     pinn = cohort300_pinn_plots.pinn_cards(db, expected, archived)
+    refinement_sections = cohort300_refinement.sections(db, archived, pinn["relative_by_archive"])
     fine_pinn = next(s for s in refinement_sections if s["id"] == "pinn290")
     fine_pinn.update(title="PINN · 290 × 151", cards=pinn["pinn290"])
     pilot = pilot_section(pinn["pinn20_table"])
@@ -365,22 +373,27 @@ def build(source, output):
     sections = model_sections + refinement_sections
     numerical = next(section for section in refinement_sections if section["id"] == "numerical-methods")
     costs = [row for section in model_sections for row in section["cost_rows"]]
-    costs.extend(cohort300_pinn_cost.pinn_cost_rows(db, expected, archived))
+    costs.extend(cohort300_pinn_cost.pinn_cost_rows(db, expected, archived, pinn["relative_by_archive"]))
     costs.extend(numerical["cost_rows"])
     ids = [section["id"] for section in sections]
-    if "transfer" not in ids or len(set(ids + ["overview", "cost", "methods"])) != len(ids)+3:
+    if "transfer" not in ids or len(set(ids + ["overview", "cost", "methods", "pinn-training"])) != len(ids)+4:
         raise ValueError("Invalid result navigation")
     nav = []
     groups = (("Report", [("overview", "Overview"), ("cost", "Computation cost")]),
               ("Inverse models", [(s["id"], s["title"]) for s in model_sections]),
-              ("Refinement", [(s["id"], s["title"]) for s in refinement_sections]),
+              ("Refinement", [("pinn-training", "PINN training methods"),
+                              *((s["id"], s["title"]) for s in refinement_sections)]),
               ("Reference", [("methods", "Methods and scoring")]))
     for label, items in groups:
         links = "".join(f'<a href="#{escape(key)}">{escape(name)}</a>' for key, name in items)
         nav.append(f'<div class="nav-group"><span>{escape(label)}</span>{links}</div>')
     options = "".join(f'<option value="{escape(key)}">{escape(name)}</option>'
                       for _, items in groups for key, name in items)
+    training = (HERE / "cohort300_pinn_training.html").read_text(encoding="utf-8")
+    if training.count("__PILOT__") != 1:
+        raise ValueError("Expected one pilot workflow in the PINN training guide")
     content = (overview(model_sections, refinement_sections) + cohort300_cost.cost_view(costs)
+               + training.replace("__PILOT__", pilot_training(db))
                + "".join(result_panel(s) for s in sections) + methods(db))
     template = (HERE / "cohort300_template.html").read_text(encoding="utf-8")
     for token, replacement in [("__NAV__", "".join(nav)), ("__OPTIONS__", options), ("__CONTENT__", content)]:

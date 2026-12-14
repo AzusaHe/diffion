@@ -1,0 +1,10 @@
+{
+  "main_commit": "f913695",
+  "protocol_sha256": "7e9c48688a824712974794395e1b6e2e64a2d2ad90ff5282b1bd0dace177bf18",
+  "summary_sha256": "fc724ef026cbb5aca3226f4f0909d54224d3b26406ecab1c22973aa4744abc11",
+  "materials_sha256": "53d4a807a9f033cbc887867ec7a3285f32ba4d4fa9f27296baf5205e4d93282a",
+  "expected_conditions": 8,
+  "completed_conditions": 8,
+  "completed_fits": 2400,
+  "complete": true
+}

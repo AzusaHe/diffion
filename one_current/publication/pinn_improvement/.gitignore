@@ -1,0 +1,13 @@
+# Generated model states and per-case experiments
+*.pt
+*.tmp
+*.log
+/heldout/fits/
+/heldout/protocol.json
+/precision/test_linear/
+/precision/test_tanh/
+/precision/test_no_prior/
+/precision/v_control/
+/precision/v_dense/
+/precision/v_default/
+/precision/v_unregularized/

@@ -1,0 +1,21 @@
+{
+  "material_id": 2,
+  "currents": 1,
+  "clean_truth_c_rmse": 1.4644102996289648e-06,
+  "clean_center_c_rmse": 0.22635709634431286,
+  "adjoint_directional_derivative": 0.02842310588737566,
+  "central_difference": 0.028423105885924668,
+  "finite_difference_step": 1e-05,
+  "clean_truth_c_rmse_three": 1.5881973445879656e-06,
+  "clean_valid_frames_three": [
+    73,
+    72,
+    75
+  ],
+  "gaussian_noisy_truth_c_rmse_three": 0.0007442176817111654,
+  "gaussian_noisy_valid_frames_three": [
+    73,
+    72,
+    75
+  ]
+}

@@ -1,0 +1,30 @@
+property,salt_to_EO_ratio,concentration_mol_L,value,reported_error,unit,cases_within_observed_range
+D,0.005,0.12601507598500417,4.7e-12,3.7200000000000003e-13,m2/s,
+D,0.01,0.24722458435366756,4.100000000000001e-12,3.14e-13,m2/s,cell_g_cp3
+D,0.02,0.4739736261794111,5.6e-12,2.8600000000000004e-13,m2/s,cell_g_cp3
+D,0.04,0.8715444343604594,6.2e-12,1.6700000000000002e-13,m2/s,cell_g_cp3
+D,0.06,1.2043985024985557,5.9e-12,5.69e-13,m2/s,cell_g_cp3
+D,0.08,1.587652125126087,6.9e-12,1.42e-12,m2/s,cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+D,0.1,1.8760565703211978,6.400000000000001e-12,9.13e-13,m2/s,cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+D,0.12,2.1095326417055627,6.6e-12,6.400000000000001e-13,m2/s,cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+D,0.14,2.376469862041295,6.1e-12,1.9900000000000002e-12,m2/s,cell_b_cp6 | cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+D,0.16,2.5782246700539204,6.9e-12,5.780000000000001e-13,m2/s,cell_b_cp3 | cell_b_cp6 | cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+D,0.18,2.7641335391982556,5.6e-12,9.9e-13,m2/s,cell_b_cp3 | cell_b_cp6 | cell_a_cp3 | cell_a_cp9
+D,0.24,3.3571901593248796,3.1e-12,2.2100000000000002e-13,m2/s,cell_b_cp3 | cell_b_cp6 | cell_a_cp3 | cell_a_cp9
+D,0.3,3.779469491538443,2.1e-12,4.39e-13,m2/s,cell_b_cp6
+D,0.4,4.38049922586005,2.1e-12,4.39e-13,m2/s,
+D,0.5,4.904181881180203,2.1e-12,4.39e-13,m2/s,
+t_plus,0.01,0.24722458435366756,0.583930605,0.129134041,dimensionless,cell_g_cp3
+t_plus,0.02,0.4739736261794111,0.67922297,0.065351252,dimensionless,cell_g_cp3
+t_plus,0.04,0.8715444343604594,0.617509514,0.115637407,dimensionless,cell_g_cp3
+t_plus,0.06,1.2043985024985557,0.649823164,0.102903006,dimensionless,cell_g_cp3
+t_plus,0.08,1.587652125126087,0.339936349,0.219969588,dimensionless,cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+t_plus,0.1,1.8760565703211978,0.169966871,0.234430477,dimensionless,cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+t_plus,0.12,2.1095326417055627,0.144533372,0.189670728,dimensionless,cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+t_plus,0.14,2.376469862041295,0.105471,0.406977293,dimensionless,cell_b_cp6 | cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+t_plus,0.16,2.5782246700539204,-0.930501914,1.007794573,dimensionless,cell_b_cp3 | cell_b_cp6 | cell_a_cp3 | cell_a_cp9 | cell_g_cp3
+t_plus,0.18,2.7641335391982556,-0.083485436,0.427962803,dimensionless,cell_b_cp3 | cell_b_cp6 | cell_a_cp3 | cell_a_cp9
+t_plus,0.24,3.3571901593248796,0.500118919,0.173431464,dimensionless,cell_b_cp3 | cell_b_cp6 | cell_a_cp3 | cell_a_cp9
+t_plus,0.3,3.779469491538443,0.252860347,0.236854913,dimensionless,cell_b_cp6
+t_plus,0.4,4.38049922586005,0.252860347,0.236854913,dimensionless,
+t_plus,0.5,4.904181881180203,0.252860347,0.236854913,dimensionless,
